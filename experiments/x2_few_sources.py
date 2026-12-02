@@ -1,4 +1,4 @@
-"""X2 -- Gate 2 of CHECKLIST_AA.md: does the second-order affine power flow close with few sources?
+"""X2 -- Gate 2 of the affine-arithmetic plan: does the second-order affine power flow close with few sources?
 
 Uncertainty model: K zone symbols. Every load of a zone scales by (1 + delta * eps_k), P and Q together.
 Two balancing models on PEGASE: "slack" (the slack bus absorbs the whole imbalance, as in the manuscript)

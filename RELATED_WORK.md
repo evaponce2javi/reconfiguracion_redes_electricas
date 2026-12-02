@@ -1,4 +1,11 @@
-# Trabajos relacionados: primera pasada (Parte 1 de CHECKLIST_AA.md)
+# Trabajos relacionados
+
+Revisión por pasadas, en el orden en que se hicieron. Las del paper actual son la **quinta** (capa
+probabilística) y la **sexta** (estado del arte de la contribución principal). Las cuatro primeras son de la etapa
+de aritmética afín y encierros verificados; mencionan las "puertas" y partes del plan de esa etapa
+(`CHECKLIST_AA.md`, retirado; ver README).
+
+## Primera pasada
 
 Estado: **primera pasada, no cierra la Puerta 1.** Se abrieron unas 35 fuentes. Cuatro se leyeron a texto
 completo (Vaccaro 2010, Vaccaro y Cañizares 2017, Schmidt y Schegner 2020 y Liao et al. 2017, este último con el

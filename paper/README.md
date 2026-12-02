@@ -1,4 +1,4 @@
-# Paper de formas afines: esqueleto
+# Paper: cotas probabilísticas certificadas con el rango del término de segundo orden
 
 Revista objetivo: **Electric Power Systems Research (EPSR)**, Elsevier, por la vía de **suscripción (sin APC)**. EPSR es
 híbrida: el acceso abierto es opcional y cobra (unos US$ 2.500 a 3.000); por suscripción no hay cargo. IJEPES se
@@ -7,8 +7,8 @@ Journal of Modern Power Systems and Clean Energy (acceso abierto sin cargo segú
 
 | Archivo | Contenido |
 |---|---|
-| `main.tex` | Esqueleto con la clase `elsarticle`: título, resumen y highlights en borrador; la proposición de cobertura con su prueba; el plan de cada sección en rojo (`\plan`, `\nota`) y la fuente de cada cifra en azul (`\src`). |
-| `refs.bib` | Bibliografía del kit de CD-HIM más las referencias nuevas (DOI verificados en OpenAlex). Las marcadas `TODO: verify` hay que revisarlas. |
+| `main.tex` | Manuscrito completo con la clase `elsarticle`: todas las secciones redactadas, la proposición de cobertura con su prueba, CRediT y declaraciones en borrador. Quedan notas en rojo (`\nota`) donde falta verificar la guía de EPSR o completar datos, y la fuente de cada cifra en azul (`\src`). |
+| `refs.bib` | Bibliografía, con DOI verificados en OpenAlex. |
 | `cover_letter.md` | Borrador de la carta al editor (en inglés). |
 | `tables/` | Tablas 1 a 3 en LaTeX, generadas por `experiments/tables_paper.py` desde los CSV. |
 | `figures/` | Fig. 1 a 3 en PDF, generadas por `experiments/figures_paper.py` desde los CSV de `results/` (la Fig. 1 primero con `compute`). |
@@ -33,7 +33,7 @@ de la revista (Singh et al. 2025, EPSR 245, 111606):
 
 - Publicado por suscripción ("All rights are reserved"): esa es la vía sin APC. **Al enviar, no marcar la opción de
   acceso abierto.**
-- 5 palabras clave, resumen de unas 160 palabras (el nuestro tiene unas 220), unas 7.700 palabras en total.
+- 5 palabras clave, resumen de unas 160 palabras (el nuestro tiene unas 170), unas 7.700 palabras en total.
 - Lleva CRediT, declaración de conflictos de interés y disponibilidad de datos.
 - Referencias numeradas (compatibles con `elsarticle-num`).
 

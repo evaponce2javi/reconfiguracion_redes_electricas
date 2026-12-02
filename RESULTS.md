@@ -1,7 +1,13 @@
-# RESULTS.md — Resultados de los experimentos CD-HIM
+# RESULTS.md — Resultados de los experimentos
 
 Generado por `experiments/build_report.py` a partir de los CSV de `results/`. Ninguna cifra de las tablas
 está escrita a mano.
+
+**Qué leer.** Las secciones del paper actual son la **27** (corrección de segundo orden), la **28** (cotas desde las
+formas afines, B5 a B12) y la **29** (lista de afirmaciones con su respaldo y su límite). Las secciones 1 a 16 son
+la revisión del manuscrito de CD-HIM y las 17 a 26 la etapa de aritmética afín y encierros verificados. Cuando
+citan "la auditoría" (A1 a A5) o el plan de la versión afín, se refieren a `AUDIT.md` y `CHECKLIST_AA.md`, que se
+retiraron del árbol y siguen en el historial: `git show 66b7541:AUDIT.md`.
 
 - **Entorno:** Python 3.12.10, pandapower 3.5.6, NumPy 2.4.6, SciPy 1.18.1 (Windows-11-10.0.26200-SP0).
 - **Semilla base:** 20261114 (`config.yaml`). Cada experimento deriva la suya y la guarda en la columna `seed`
@@ -26,10 +32,10 @@ está escrita a mano.
 
 | `[TODO]` del paper | Sale de | Valor para el paper |
 |---|---|---|
-| Caja de A_box, κ y ρ_th | A1 (AUDIT.md) | Caja de covarianza con semianchos √Q_ii, a la misma escala que la elipse (sin χ²). **κ = π/4 = 0,7854**. **No existe ρ_th**: G ≥ 21,46 % para todo ρ, así que γ_th = 15 % no filtra nada y la selección la hace solo \|ρ\| < 1 − δ_stab. Si se redefine G con la elipse χ² frente a la caja 3σ, κ = 1,032 y ρ_th = 0,567 (ver C4). |
+| Caja de A_box, κ y ρ_th | A1 (auditoría) | Caja de covarianza con semianchos √Q_ii, a la misma escala que la elipse (sin χ²). **κ = π/4 = 0,7854**. **No existe ρ_th**: G ≥ 21,46 % para todo ρ, así que γ_th = 15 % no filtra nada y la selección la hace solo \|ρ\| < 1 − δ_stab. Si se redefine G con la elipse χ² frente a la caja 3σ, κ = 1,032 y ρ_th = 0,567 (ver C4). |
 | R_viol de PEGASE contra AC | B1 | Con el código corregido, δ = 5 %, N = 20.000: **por barra, media 0,0024 %, P99 0,047 %, máximo 0,41 %** (1 barra de 2.359 sobre 0,27 %; es una barra en modo Caja). **Por rama (elipse), media 0,103 %, P99 0,265 %, máximo 2,69 %** (22 de 2.543 sobre 0,27 %). Con el código original las cotas no contienen las muestras AC: media 3,69 %, máximo 89,4 %. |
-| Símbolos de P_d y Q_d | A2 (AUDIT.md) | **Separados e independientes**: un símbolo por P_d y otro por Q_d de cada barra con carga. N_u = 64 (IEEE-33) y 2.951 (PEGASE-2869: 1.485 de P y 1.466 de Q). δ es el semiancho relativo, igual para todas las fuentes. |
-| Rutina de LU | A3 (AUDIT.md) | El código original usa **LU denso** (`scipy.linalg.lu_factor`, LAPACK `getrf`). El paquete nuevo usa **`scipy.sparse.linalg.splu` (SuperLU)** con ordenamiento COLAMD; relleno medido en C7. |
+| Símbolos de P_d y Q_d | A2 (auditoría) | **Separados e independientes**: un símbolo por P_d y otro por Q_d de cada barra con carga. N_u = 64 (IEEE-33) y 2.951 (PEGASE-2869: 1.485 de P y 1.466 de Q). δ es el semiancho relativo, igual para todas las fuentes. |
+| Rutina de LU | A3 (auditoría) | El código original usa **LU denso** (`scipy.linalg.lu_factor`, LAPACK `getrf`). El paquete nuevo usa **`scipy.sparse.linalg.splu` (SuperLU)** con ordenamiento COLAMD; relleno medido en C7. |
 | Reducción de ancho y sobreconservadurismo de λ_max | B2 | Intervalos de salida frente a la caja afín, barras en modo Elipse: **−42,8 % (IEEE-33) y −34,1 % (PEGASE)** con λ_max; −56,2 % y −64,5 % con la proyección exacta. Factor √(λ_max/Q_ii): **media 1,57 / mediana 1,41 / máx. 6,28 (IEEE-33); media 2,26 / mediana 1,40 / máx. 136 (PEGASE)**. Frente a la caja 3σ el intervalo de salida es *más ancho*: +50,6 % y +110 % con λ_max, +14,6 % con la proyección exacta. |
 
 ---
@@ -38,7 +44,7 @@ está escrita a mano.
 
 La columna *legacy* corre el paquete nuevo emulando el código original (incluida la regularización de 10⁻⁹,
 las semillas 99/42/101 y los tamaños 5.000/10.000/20.000). Coincide con lo que imprime `finalFinalCode.py`
-sin modificar en todas las cantidades de la tabla (verificado contra la corrida del script original; ver AUDIT.md).
+sin modificar en todas las cantidades de la tabla (verificado contra la corrida del script original; ver la auditoría).
 
 **IEEE-33**
 
@@ -87,7 +93,7 @@ Lectura:
 - El refactor no cambia el comportamiento: en modo *legacy* salen los mismos conteos (16/31, 2.984/3.218),
   la misma rama de la Fig. 4 y las mismas tasas de la Tabla I, Beta y P-P que con el script original.
 - El código del repositorio da CRI = 86,70 % y 57,80 %, no 86,92 % y 58,18 %. La diferencia ya existe en el
-  script original; no la introduce el refactor. Causa no identificada (ver AUDIT.md, A4).
+  script original; no la introduce el refactor. Causa no identificada (ver la auditoría, A4).
 - La columna central aísla los dos errores: corregir solo el signo cambia la selección; evaluar además en
   el punto convergido cambia sobre todo PEGASE.
 - Sin la regularización de 10⁻⁹ la Tabla I es constante en δ y la prueba Beta del paper da 0,8–0,9 %, no 0,19 %.
@@ -1310,7 +1316,7 @@ el resto es casi siempre negativo, lo que aparezca ahí es sobreestimación pura
 
 ## 18. X2 — Puerta 2: ¿cierra el método con pocas fuentes?
 
-Es la Parte 2 de `CHECKLIST_AA.md`. Las decisiones de la Parte 0 siguen siendo del grupo; aquí se usaron los
+Es la Parte 2 del plan de la versión afín (`CHECKLIST_AA.md`, retirado; ver README). Las decisiones de la Parte 0 siguen siendo del grupo; aquí se usaron los
 valores provisionales anotados en el checklist.
 
 **Modelo.** K símbolos de zona. Todas las cargas de una zona escalan por (1 + δ·ε_k), P y Q juntas. Las zonas
@@ -3708,7 +3714,7 @@ vez corregido (27.2), sin la elipse. Mismas 12 celdas de B8, barras, caídas y c
 
 ## 29. Lista de afirmaciones para el paper de formas afines
 
-Cada afirmación con su respaldo y su límite. Sin fila de respaldo, no entra (CHECKLIST_AA.md, 6.1).
+Cada afirmación con su respaldo y su límite. Sin fila de respaldo, no entra.
 
 | # | Afirmación | Respaldo | Límite que hay que declarar |
 |---|---|---|---|

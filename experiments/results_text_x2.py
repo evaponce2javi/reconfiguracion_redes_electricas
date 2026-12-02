@@ -1,10 +1,10 @@
-"""Commentary of section 18 of RESULTS.md (experiment X2, Gate 2 of CHECKLIST_AA.md). Numbers come from the CSVs."""
+"""Commentary of section 18 of RESULTS.md (experiment X2, Gate 2 of the affine-arithmetic plan). Numbers come from the CSVs."""
 
 X2_TEXT = r"""---
 
 ## 18. X2 — Puerta 2: ¿cierra el método con pocas fuentes?
 
-Es la Parte 2 de `CHECKLIST_AA.md`. Las decisiones de la Parte 0 siguen siendo del grupo; aquí se usaron los
+Es la Parte 2 del plan de la versión afín (`CHECKLIST_AA.md`, retirado; ver README). Las decisiones de la Parte 0 siguen siendo del grupo; aquí se usaron los
 valores provisionales anotados en el checklist.
 
 **Modelo.** K símbolos de zona. Todas las cargas de una zona escalan por (1 + δ·ε_k), P y Q juntas. Las zonas

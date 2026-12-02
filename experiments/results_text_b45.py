@@ -347,7 +347,7 @@ vez corregido (27.2), sin la elipse. Mismas 12 celdas de B8, barras, caídas y c
 
 ## 29. Lista de afirmaciones para el paper de formas afines
 
-Cada afirmación con su respaldo y su límite. Sin fila de respaldo, no entra (CHECKLIST_AA.md, 6.1).
+Cada afirmación con su respaldo y su límite. Sin fila de respaldo, no entra.
 
 | # | Afirmación | Respaldo | Límite que hay que declarar |
 |---|---|---|---|
