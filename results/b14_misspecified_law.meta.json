@@ -1,0 +1,24 @@
+{
+  "table": "b14_misspecified_law",
+  "script": "b14_misspecified_law.py",
+  "generated_utc": "2026-12-03T22:31:31+00:00",
+  "git_commit": "8c494f9",
+  "versions": {
+    "python": "3.13.18",
+    "pandapower": "3.5.6",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+  },
+  "n_samples": 20000,
+  "alpha": 0.0027000000000000357,
+  "n_calibration": 4000,
+  "laws": [
+    "uniform",
+    "beta0505_ushape",
+    "rademacher",
+    "beta25_support",
+    "triangular"
+  ],
+  "note": "every method calibrated with the uniform law except ours_robust (Q range also over two-point samples) and wilks_ac_2pt (AC samples from the two-point law); validated with AC samples from each true law"
+}
