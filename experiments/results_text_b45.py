@@ -343,6 +343,52 @@ vez corregido (27.2), sin la elipse. Mismas 12 celdas de B8, barras, caídas y c
 - Costo en PEGASE-2869, un proceso: <<B12_TV>> s para voltajes y <<B12_TA>> s con corrientes, frente a <<B12_TCV>> s y
   <<B12_TCA>> s la certificada.
 
+### 28.14 Frente al cuantil empírico: estadísticos de orden de L + Q y de flujos AC (B13)
+
+**Por qué.** La reevaluación independiente del 03-12-2026 observó que el argumento de estadísticos de orden de 28.12
+se aplica directamente a la salida completa Y = L + Q: con n muestras intercambiables y k = ⌊α(n + 1)/2⌋,
+[Y_(k), Y_(n+1−k)] tiene nivel α sin Bernstein. Y sobre n flujos AC tiene nivel α para el modelo AC mismo (intervalo
+de tolerancia de Wilks). La versión simple solo garantiza el nivel en promedio sobre las muestras de calibración; la
+versión "garantía por objetivo al 95 %" elige k para que la exceedancia de cada objetivo quede bajo α/2 por lado con
+probabilidad 0,95 (con 4.000 muestras, k = 1: el mínimo y el máximo). Mismas 12 celdas y mismas 20.000 muestras AC de
+validación que B11. "Cuantil AC" es el ancho entre los cuantiles α/2 y 1 − α/2 de esas 20.000 muestras: el ancho que
+necesitaría un oráculo.
+
+{{b13}}
+
+*Script: `experiments/b13_empirical_quantile.py` · CSV: `results/b13_empirical_quantile.csv` · tiempos de corridas en
+paralelo (inflados; la cota certificada toma 10,2 s en un proceso, 28.12, y 4.000 flujos AC por lotes unos 12 s, C8)*
+
+- **Wilks sobre flujos AC cubre con la mitad del ancho de la cota certificada y a un costo comparable** (sus excesos
+  sobre 0,27 % son del orden del ruido de 20.000 muestras de validación). Su garantía es para el modelo AC, no para el
+  de segundo orden. Es el rival que la versión del paper no consideraba.
+- **El cuantil empírico del modelo de segundo orden no es seguro**: con carga alta o δ = 30 % falla en barras y
+  corrientes por el tercer orden. La cota certificada no falla porque el margen de Bernstein lo absorbe.
+- **El rango de Q aporta poco ancho** (la cota sin él mide casi lo mismo), pero sin él falla en varias celdas, y en
+  corrientes es imprescindible.
+
+### 28.15 Ley de entrada mal especificada (B14)
+
+**Por qué.** Wilks necesita muestrear la ley verdadera de las inyecciones; el radio de Bernstein solo usa media cero,
+soporte [−1, 1] y una cota de la varianza. Todos los métodos se calibran con la ley uniforme y se validan con 20.000
+flujos AC bajo cinco leyes de media cero en [−1, 1]. Se agregan las dos versiones robustecidas naturales: la cota con
+varianza 1 (solo soporte) y el rango de Q también sobre la ley de dos puntos, y Wilks con flujos AC de la ley de dos
+puntos. Mismas 12 celdas.
+
+{{b14}}
+
+*Script: `experiments/b14_misspecified_law.py` · CSV: `results/b14_misspecified_law.csv`*
+
+- **Wilks calibrado con la uniforme falla cuando la ley real tiene forma de U** (inyecciones que pasan más tiempo
+  cerca de sus extremos) en todas las celdas, y del todo con la de dos puntos.
+- **Robustecer Wilks con la ley de dos puntos no sirve**: esa ley no visita el interior de la caja y falla en
+  corrientes aun con la ley uniforme.
+- **La cota robusta cubre con todas las leyes salvo la de dos puntos en los sistemas de transmisión**, donde el
+  tercer orden en los vértices (28.2) hace fallar una fracción pequeña de los objetivos. Ser robusta cuesta ancho:
+  más de dos veces el cuantil AC.
+- **Correlación.** El mismo argumento no da ventaja con fuentes correlacionadas: sin la estructura de dependencia,
+  ningún método probabilístico certifica (28.6); solo el peor caso.
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines
@@ -366,6 +412,12 @@ Cada afirmación con su respaldo y su límite. Sin fila de respaldo, no entra.
 | 7 | La cota de peor caso de segundo orden no encierra la solución AC en los vértices de una red de transmisión | 28.2 | Es un resultado negativo; en IEEE-33 el exceso es despreciable |
 | 7b | Una variante angosta (3,44σ con el rango) cubre en las celdas probadas, unas 40 % más angosta y la mitad de cara, sin garantía | 28.13 | Su peor objetivo queda cerca del nominal; no se demuestra |
 | 8 | El método completo es unas 15 veces más rápido que un Monte Carlo AC por lotes en 2.869 barras | 28.5 y C8 | Depende de la implementación del Monte Carlo; con 1.000 muestras de q, en vez de 250, algo menos (28.11) |
+
+**Lo que cambian 28.14 y 28.15.** La tesis "el rango y no los momentos" se sostiene frente a los métodos analíticos
+(afirmaciones 3, 4c), pero no frente a un Monte Carlo AC con estadísticos de orden (Wilks), que cubre con la mitad del
+ancho a un costo comparable cuando se conoce la ley de las inyecciones (28.14); la afirmación 8 queda superada por esa
+comparación. La ventaja que queda es la robustez a la forma de la ley de entrada (28.15), con el límite de la ley de
+dos puntos en transmisión y sin robustez a la correlación.
 
 Lo que este informe no respalda todavía: una garantía simultánea más angosta que el peor caso, correlación estimada de datos
 reales de carga y generación, la corrección en otros sistemas con el barrido completo de C1 (B7 usa una grilla de 12 celdas), y una revisión
