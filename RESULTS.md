@@ -1,7 +1,13 @@
-# RESULTS.md — Resultados de los experimentos CD-HIM
+# RESULTS.md — Resultados de los experimentos
 
 Generado por `experiments/build_report.py` a partir de los CSV de `results/`. Ninguna cifra de las tablas
 está escrita a mano.
+
+**Qué leer.** Las secciones del paper actual son la **27** (corrección de segundo orden), la **28** (cotas desde las
+formas afines, B5 a B12) y la **29** (lista de afirmaciones con su respaldo y su límite). Las secciones 1 a 16 son
+la revisión del manuscrito de CD-HIM y las 17 a 26 la etapa de aritmética afín y encierros verificados. Cuando
+citan "la auditoría" (A1 a A5) o el plan de la versión afín, se refieren a `AUDIT.md` y `CHECKLIST_AA.md`, que se
+retiraron del árbol y siguen en el historial: `git show 66b7541:AUDIT.md`.
 
 - **Entorno:** Python 3.12.10, pandapower 3.5.6, NumPy 2.4.6, SciPy 1.18.1 (Windows-11-10.0.26200-SP0).
 - **Semilla base:** 20261114 (`config.yaml`). Cada experimento deriva la suya y la guarda en la columna `seed`
@@ -26,10 +32,10 @@ está escrita a mano.
 
 | `[TODO]` del paper | Sale de | Valor para el paper |
 |---|---|---|
-| Caja de A_box, κ y ρ_th | A1 (AUDIT.md) | Caja de covarianza con semianchos √Q_ii, a la misma escala que la elipse (sin χ²). **κ = π/4 = 0,7854**. **No existe ρ_th**: G ≥ 21,46 % para todo ρ, así que γ_th = 15 % no filtra nada y la selección la hace solo \|ρ\| < 1 − δ_stab. Si se redefine G con la elipse χ² frente a la caja 3σ, κ = 1,032 y ρ_th = 0,567 (ver C4). |
+| Caja de A_box, κ y ρ_th | A1 (auditoría) | Caja de covarianza con semianchos √Q_ii, a la misma escala que la elipse (sin χ²). **κ = π/4 = 0,7854**. **No existe ρ_th**: G ≥ 21,46 % para todo ρ, así que γ_th = 15 % no filtra nada y la selección la hace solo \|ρ\| < 1 − δ_stab. Si se redefine G con la elipse χ² frente a la caja 3σ, κ = 1,032 y ρ_th = 0,567 (ver C4). |
 | R_viol de PEGASE contra AC | B1 | Con el código corregido, δ = 5 %, N = 20.000: **por barra, media 0,0024 %, P99 0,047 %, máximo 0,41 %** (1 barra de 2.359 sobre 0,27 %; es una barra en modo Caja). **Por rama (elipse), media 0,103 %, P99 0,265 %, máximo 2,69 %** (22 de 2.543 sobre 0,27 %). Con el código original las cotas no contienen las muestras AC: media 3,69 %, máximo 89,4 %. |
-| Símbolos de P_d y Q_d | A2 (AUDIT.md) | **Separados e independientes**: un símbolo por P_d y otro por Q_d de cada barra con carga. N_u = 64 (IEEE-33) y 2.951 (PEGASE-2869: 1.485 de P y 1.466 de Q). δ es el semiancho relativo, igual para todas las fuentes. |
-| Rutina de LU | A3 (AUDIT.md) | El código original usa **LU denso** (`scipy.linalg.lu_factor`, LAPACK `getrf`). El paquete nuevo usa **`scipy.sparse.linalg.splu` (SuperLU)** con ordenamiento COLAMD; relleno medido en C7. |
+| Símbolos de P_d y Q_d | A2 (auditoría) | **Separados e independientes**: un símbolo por P_d y otro por Q_d de cada barra con carga. N_u = 64 (IEEE-33) y 2.951 (PEGASE-2869: 1.485 de P y 1.466 de Q). δ es el semiancho relativo, igual para todas las fuentes. |
+| Rutina de LU | A3 (auditoría) | El código original usa **LU denso** (`scipy.linalg.lu_factor`, LAPACK `getrf`). El paquete nuevo usa **`scipy.sparse.linalg.splu` (SuperLU)** con ordenamiento COLAMD; relleno medido en C7. |
 | Reducción de ancho y sobreconservadurismo de λ_max | B2 | Intervalos de salida frente a la caja afín, barras en modo Elipse: **−42,8 % (IEEE-33) y −34,1 % (PEGASE)** con λ_max; −56,2 % y −64,5 % con la proyección exacta. Factor √(λ_max/Q_ii): **media 1,57 / mediana 1,41 / máx. 6,28 (IEEE-33); media 2,26 / mediana 1,40 / máx. 136 (PEGASE)**. Frente a la caja 3σ el intervalo de salida es *más ancho*: +50,6 % y +110 % con λ_max, +14,6 % con la proyección exacta. |
 
 ---
@@ -38,7 +44,7 @@ está escrita a mano.
 
 La columna *legacy* corre el paquete nuevo emulando el código original (incluida la regularización de 10⁻⁹,
 las semillas 99/42/101 y los tamaños 5.000/10.000/20.000). Coincide con lo que imprime `finalFinalCode.py`
-sin modificar en todas las cantidades de la tabla (verificado contra la corrida del script original; ver AUDIT.md).
+sin modificar en todas las cantidades de la tabla (verificado contra la corrida del script original; ver la auditoría).
 
 **IEEE-33**
 
@@ -87,7 +93,7 @@ Lectura:
 - El refactor no cambia el comportamiento: en modo *legacy* salen los mismos conteos (16/31, 2.984/3.218),
   la misma rama de la Fig. 4 y las mismas tasas de la Tabla I, Beta y P-P que con el script original.
 - El código del repositorio da CRI = 86,70 % y 57,80 %, no 86,92 % y 58,18 %. La diferencia ya existe en el
-  script original; no la introduce el refactor. Causa no identificada (ver AUDIT.md, A4).
+  script original; no la introduce el refactor. Causa no identificada (ver la auditoría, A4).
 - La columna central aísla los dos errores: corregir solo el signo cambia la selección; evaluar además en
   el punto convergido cambia sobre todo PEGASE.
 - Sin la regularización de 10⁻⁹ la Tabla I es constante en δ y la prueba Beta del paper da 0,8–0,9 %, no 0,19 %.
@@ -1310,7 +1316,7 @@ el resto es casi siempre negativo, lo que aparezca ahí es sobreestimación pura
 
 ## 18. X2 — Puerta 2: ¿cierra el método con pocas fuentes?
 
-Es la Parte 2 de `CHECKLIST_AA.md`. Las decisiones de la Parte 0 siguen siendo del grupo; aquí se usaron los
+Es la Parte 2 del plan de la versión afín (`CHECKLIST_AA.md`, retirado; ver README). Las decisiones de la Parte 0 siguen siendo del grupo; aquí se usaron los
 valores provisionales anotados en el checklist.
 
 **Modelo.** K símbolos de zona. Todas las cargas de una zona escalan por (1 + δ·ε_k), P y Q juntas. Las zonas
@@ -3704,11 +3710,105 @@ vez corregido (27.2), sin la elipse. Mismas 12 celdas de B8, barras, caídas y c
 - Costo en PEGASE-2869, un proceso: 4,2 s para voltajes y 5,0 s con corrientes, frente a 7,1 s y
   10,5 s la certificada.
 
+### 28.14 Frente al cuantil empírico: estadísticos de orden de L + Q y de flujos AC (B13)
+
+**Por qué.** La reevaluación independiente del 03-12-2026 observó que el argumento de estadísticos de orden de 28.12
+se aplica directamente a la salida completa Y = L + Q: con n muestras intercambiables y k = ⌊α(n + 1)/2⌋,
+[Y_(k), Y_(n+1−k)] tiene nivel α sin Bernstein. Y sobre n flujos AC tiene nivel α para el modelo AC mismo (intervalo
+de tolerancia de Wilks). La versión simple solo garantiza el nivel en promedio sobre las muestras de calibración; la
+versión "garantía por objetivo al 95 %" elige k para que la exceedancia de cada objetivo quede bajo α/2 por lado con
+probabilidad 0,95 (con 4.000 muestras, k = 1: el mínimo y el máximo). Mismas 12 celdas y mismas 20.000 muestras AC de
+validación que B11. "Cuantil AC" es el ancho entre los cuantiles α/2 y 1 − α/2 de esas 20.000 muestras: el ancho que
+necesitaría un oráculo.
+
+| Método | Objetivo | Celdas con alguno sobre 0,27 % (de 12) | Peor violación (%) | Objetivos sobre 0,27 %, media (%) | Ancho / cuantil AC, mediana | Ancho / cota certificada, mediana | Tiempo en PEGASE-2869 (s, corridas en paralelo) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| cota certificada (Bernstein a α_L + rango de 4.000 muestras de Q) | barra | 0 | 0,025 | 0,00 | 2,10 | 1,00 | 25,6 |
+| cota certificada (Bernstein a α_L + rango de 4.000 muestras de Q) | caída | 0 | 0,050 | 0,00 | 2,01 | 1,00 | 25,6 |
+| cota certificada (Bernstein a α_L + rango de 4.000 muestras de Q) | corriente | 0 | 0,050 | 0,00 | 2,09 | 1,00 | 25,6 |
+| solo el radio de Bernstein, sin el rango de Q | barra | 6 | 6,977 | 0,07 | 2,06 | 0,98 | 25,6 |
+| solo el radio de Bernstein, sin el rango de Q | caída | 3 | 2,884 | 0,01 | 1,93 | 0,99 | 25,6 |
+| solo el radio de Bernstein, sin el rango de Q | corriente | 9 | 90,320 | 0,86 | 2,02 | 0,98 | 25,6 |
+| cuantil empírico de L + Q, 4.000 muestras | barra | 12 | 12,052 | 46,61 | 1,01 | 0,48 | 34,3 |
+| cuantil empírico de L + Q, 4.000 muestras | caída | 12 | 10,890 | 45,09 | 1,01 | 0,50 | 34,3 |
+| cuantil empírico de L + Q, 4.000 muestras | corriente | 12 | 6,681 | 37,74 | 1,01 | 0,48 | 34,3 |
+| cuantil empírico de L + Q, 4.000 muestras, garantía por objetivo al 95 % | barra | 6 | 11,203 | 3,11 | 1,14 | 0,55 | 34,3 |
+| cuantil empírico de L + Q, 4.000 muestras, garantía por objetivo al 95 % | caída | 6 | 10,156 | 1,77 | 1,12 | 0,57 | 34,3 |
+| cuantil empírico de L + Q, 4.000 muestras, garantía por objetivo al 95 % | corriente | 9 | 4,489 | 1,71 | 1,13 | 0,55 | 34,3 |
+| cuantil empírico de L + Q, 10.000 muestras, garantía por objetivo al 95 % | barra | 9 | 11,805 | 10,46 | 1,05 | 0,50 | 85,7 |
+| cuantil empírico de L + Q, 10.000 muestras, garantía por objetivo al 95 % | caída | 9 | 10,391 | 9,25 | 1,04 | 0,52 | 85,7 |
+| cuantil empírico de L + Q, 10.000 muestras, garantía por objetivo al 95 % | corriente | 11 | 5,790 | 8,91 | 1,05 | 0,50 | 85,7 |
+| cuantil empírico de 4.000 flujos AC | barra | 11 | 0,641 | 35,15 | 1,01 | 0,48 | 18,7 |
+| cuantil empírico de 4.000 flujos AC | caída | 12 | 0,662 | 35,54 | 1,01 | 0,50 | 18,7 |
+| cuantil empírico de 4.000 flujos AC | corriente | 12 | 0,685 | 35,40 | 1,01 | 0,49 | 18,7 |
+| cuantil empírico de 4.000 flujos AC, garantía por objetivo al 95 % (Wilks) | barra | 4 | 0,335 | 0,07 | 1,14 | 0,55 | 18,7 |
+| cuantil empírico de 4.000 flujos AC, garantía por objetivo al 95 % (Wilks) | caída | 1 | 0,343 | 0,03 | 1,12 | 0,57 | 18,7 |
+| cuantil empírico de 4.000 flujos AC, garantía por objetivo al 95 % (Wilks) | corriente | 6 | 0,295 | 0,03 | 1,13 | 0,55 | 18,7 |
+
+*Script: `experiments/b13_empirical_quantile.py` · CSV: `results/b13_empirical_quantile.csv` · tiempos de corridas en
+paralelo (inflados; la cota certificada toma 10,2 s en un proceso, 28.12, y 4.000 flujos AC por lotes unos 12 s, C8)*
+
+- **Wilks sobre flujos AC cubre con la mitad del ancho de la cota certificada y a un costo comparable** (sus excesos
+  sobre 0,27 % son del orden del ruido de 20.000 muestras de validación). Su garantía es para el modelo AC, no para el
+  de segundo orden. Es el rival que la versión del paper no consideraba.
+- **El cuantil empírico del modelo de segundo orden no es seguro**: con carga alta o δ = 30 % falla en barras y
+  corrientes por el tercer orden. La cota certificada no falla porque el margen de Bernstein lo absorbe.
+- **El rango de Q aporta poco ancho** (la cota sin él mide casi lo mismo), pero sin él falla en varias celdas, y en
+  corrientes es imprescindible.
+
+### 28.15 Ley de entrada mal especificada (B14)
+
+**Por qué.** Wilks necesita muestrear la ley verdadera de las inyecciones; el radio de Bernstein solo usa media cero,
+soporte [−1, 1] y una cota de la varianza. Todos los métodos se calibran con la ley uniforme y se validan con 20.000
+flujos AC bajo cinco leyes de media cero en [−1, 1]. Se agregan las dos versiones robustecidas naturales: la cota con
+varianza 1 (solo soporte) y el rango de Q también sobre la ley de dos puntos, y Wilks con flujos AC de la ley de dos
+puntos. Mismas 12 celdas.
+
+| Ley real | Método (calibrado con la uniforme) | Barras: celdas sobre 0,27 % | Barras: peor (%) | Caídas: celdas | Caídas: peor (%) | Corrientes: celdas | Corrientes: peor (%) | Ancho barras / cuantil AC de esa ley | Ancho barras / cota del paper |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| uniforme (la supuesta) | cota del paper (varianza ≤ 1/3) | 0 | 0,04 | 0 | 0,06 | 0 | 0,10 | 2,13 | 1,00 |
+| uniforme (la supuesta) | cota robusta (solo soporte; Q también con ±1) | 0 | 0,01 | 0 | 0,02 | 0 | 0,00 | 2,84 | 1,38 |
+| uniforme (la supuesta) | Wilks, 4.000 flujos AC uniformes | 3 | 0,41 | 1 | 0,31 | 5 | 0,46 | 1,14 | 0,55 |
+| uniforme (la supuesta) | Wilks, 4.000 flujos AC de dos puntos ±1 | 1 | 8,38 | 1 | 0,29 | 7 | 79,53 | 1,82 | 0,86 |
+| uniforme (la supuesta) | Wilks sobre L + Q, 4.000 muestras uniformes | 6 | 11,72 | 7 | 8,74 | 9 | 3,71 | 1,15 | 0,55 |
+| en U, Beta(0,5; 0,5) | cota del paper (varianza ≤ 1/3) | 1 | 0,27 | 1 | 0,43 | 1 | 0,82 | 1,76 | 1,00 |
+| en U, Beta(0,5; 0,5) | cota robusta (solo soporte; Q también con ±1) | 0 | 0,14 | 0 | 0,17 | 0 | 0,00 | 2,33 | 1,38 |
+| en U, Beta(0,5; 0,5) | Wilks, 4.000 flujos AC uniformes | 12 | 3,43 | 12 | 3,19 | 12 | 3,82 | 0,97 | 0,55 |
+| en U, Beta(0,5; 0,5) | Wilks, 4.000 flujos AC de dos puntos ±1 | 4 | 5,12 | 1 | 0,53 | 8 | 68,27 | 1,50 | 0,86 |
+| en U, Beta(0,5; 0,5) | Wilks sobre L + Q, 4.000 muestras uniformes | 12 | 20,79 | 12 | 16,39 | 12 | 7,62 | 0,97 | 0,55 |
+| dos puntos ±1 | cota del paper (varianza ≤ 1/3) | 9 | 25,78 | 7 | 25,26 | 8 | 25,54 | 1,29 | 1,00 |
+| dos puntos ±1 | cota robusta (solo soporte; Q también con ±1) | 8 | 25,58 | 6 | 25,26 | 0 | 0,02 | 1,70 | 1,38 |
+| dos puntos ±1 | Wilks, 4.000 flujos AC uniformes | 12 | 100,00 | 12 | 72,66 | 12 | 100,00 | 0,72 | 0,55 |
+| dos puntos ±1 | Wilks, 4.000 flujos AC de dos puntos ±1 | 4 | 0,33 | 3 | 0,46 | 7 | 0,47 | 1,10 | 0,86 |
+| dos puntos ±1 | Wilks sobre L + Q, 4.000 muestras uniformes | 12 | 100,00 | 12 | 65,48 | 12 | 100,00 | 0,72 | 0,55 |
+| Beta(2,5) asimétrica | cota del paper (varianza ≤ 1/3) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 5,29 | 1,00 |
+| Beta(2,5) asimétrica | cota robusta (solo soporte; Q también con ±1) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 7,17 | 1,38 |
+| Beta(2,5) asimétrica | Wilks, 4.000 flujos AC uniformes | 0 | 0,00 | 0 | 0,00 | 0 | 0,20 | 2,82 | 0,55 |
+| Beta(2,5) asimétrica | Wilks, 4.000 flujos AC de dos puntos ±1 | 1 | 5,75 | 0 | 0,01 | 7 | 100,00 | 4,53 | 0,86 |
+| Beta(2,5) asimétrica | Wilks sobre L + Q, 4.000 muestras uniformes | 1 | 2,33 | 0 | 0,00 | 4 | 3,39 | 2,85 | 0,55 |
+| triangular | cota del paper (varianza ≤ 1/3) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 2,92 | 1,00 |
+| triangular | cota robusta (solo soporte; Q también con ±1) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 3,94 | 1,38 |
+| triangular | Wilks, 4.000 flujos AC uniformes | 0 | 0,02 | 0 | 0,02 | 0 | 0,12 | 1,56 | 0,55 |
+| triangular | Wilks, 4.000 flujos AC de dos puntos ±1 | 1 | 10,56 | 0 | 0,13 | 7 | 91,45 | 2,50 | 0,86 |
+| triangular | Wilks sobre L + Q, 4.000 muestras uniformes | 2 | 9,32 | 2 | 1,68 | 5 | 2,38 | 1,57 | 0,55 |
+
+*Script: `experiments/b14_misspecified_law.py` · CSV: `results/b14_misspecified_law.csv`*
+
+- **Wilks calibrado con la uniforme falla cuando la ley real tiene forma de U** (inyecciones que pasan más tiempo
+  cerca de sus extremos) en todas las celdas, y del todo con la de dos puntos.
+- **Robustecer Wilks con la ley de dos puntos no sirve**: esa ley no visita el interior de la caja y falla en
+  corrientes aun con la ley uniforme.
+- **La cota robusta cubre con todas las leyes salvo la de dos puntos en los sistemas de transmisión**, donde el
+  tercer orden en los vértices (28.2) hace fallar una fracción pequeña de los objetivos. Ser robusta cuesta ancho:
+  más de dos veces el cuantil AC.
+- **Correlación.** El mismo argumento no da ventaja con fuentes correlacionadas: sin la estructura de dependencia,
+  ningún método probabilístico certifica (28.6); solo el peor caso.
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines
 
-Cada afirmación con su respaldo y su límite. Sin fila de respaldo, no entra (CHECKLIST_AA.md, 6.1).
+Cada afirmación con su respaldo y su límite. Sin fila de respaldo, no entra.
 
 | # | Afirmación | Respaldo | Límite que hay que declarar |
 |---|---|---|---|
@@ -3727,6 +3827,12 @@ Cada afirmación con su respaldo y su límite. Sin fila de respaldo, no entra (C
 | 7 | La cota de peor caso de segundo orden no encierra la solución AC en los vértices de una red de transmisión | 28.2 | Es un resultado negativo; en IEEE-33 el exceso es despreciable |
 | 7b | Una variante angosta (3,44σ con el rango) cubre en las celdas probadas, unas 40 % más angosta y la mitad de cara, sin garantía | 28.13 | Su peor objetivo queda cerca del nominal; no se demuestra |
 | 8 | El método completo es unas 15 veces más rápido que un Monte Carlo AC por lotes en 2.869 barras | 28.5 y C8 | Depende de la implementación del Monte Carlo; con 1.000 muestras de q, en vez de 250, algo menos (28.11) |
+
+**Lo que cambian 28.14 y 28.15.** La tesis "el rango y no los momentos" se sostiene frente a los métodos analíticos
+(afirmaciones 3, 4c), pero no frente a un Monte Carlo AC con estadísticos de orden (Wilks), que cubre con la mitad del
+ancho a un costo comparable cuando se conoce la ley de las inyecciones (28.14); la afirmación 8 queda superada por esa
+comparación. La ventaja que queda es la robustez a la forma de la ley de entrada (28.15), con el límite de la ley de
+dos puntos en transmisión y sin robustez a la correlación.
 
 Lo que este informe no respalda todavía: una garantía simultánea más angosta que el peor caso, correlación estimada de datos
 reales de carga y generación, la corrección en otros sistemas con el barrido completo de C1 (B7 usa una grilla de 12 celdas), y una revisión

@@ -1,14 +1,50 @@
-# CD-HIM
+# Cotas probabilísticas certificadas de voltaje y corriente con el rango del término de segundo orden
 
-Correlation-Driven Hybrid Interval Method: cotas de voltaje bajo incertidumbre de inyección, con un modelo
-AC linealizado (sensibilidades dispersas) y selección Elipse/Caja por rama.
+Código, experimentos y manuscrito del paper *"Certified probabilistic voltage and branch-current bounds with the
+range of the second-order term"* (E. Ponce-Fernández, J. Geraldo-Ulloa, I. Araya; Escuela de Ingeniería
+Informática, PUCV), dirigido a *Electric Power Systems Research*.
 
-- [METODO.md](METODO.md): el encierro verificado de voltajes, explicado: objetivos, proceso, diagrama y resultados.
-- [CAMBIOS.md](CAMBIOS.md): todo lo que se cambió desde el código original, con la razón de cada cambio, y lo que falta.
-- [AUDIT.md](AUDIT.md): auditoría del código original (`finalFinalCode.py`) frente al manuscrito rechazado.
-- [RESULTS.md](RESULTS.md): resultados de todos los experimentos, los pedidos por los revisores y los de la versión de aritmética afín.
-- [CHECKLIST_AA.md](CHECKLIST_AA.md): pasos para la versión orientada a aritmética afín, con el estado de cada uno.
-- [RELATED_WORK.md](RELATED_WORK.md): revisión bibliográfica, con el nivel de lectura de cada fuente.
+**El problema.** Con inyecciones inciertas (demanda, generación renovable), se quiere acotar el voltaje de cada
+barra, la caída de voltaje de cada rama y la corriente de cada rama con un nivel de violación pequeño y declarado
+(0,27 %). Los métodos de flujo probabilístico linealizado (gaussiano, cumulantes, estimación por puntos) fallan en
+las colas, y corregirlos con la media y la varianza del término de segundo orden tampoco basta: ese término es
+muy asimétrico y de cola pesada.
+
+**El método.** Cada salida se acota con su forma afín dispersa, un radio de concentración sin supuesto de
+distribución (Bernstein) y el **rango** del término de segundo orden exacto, muestreado desde un modelo cuadrático
+cerrado sin resolver flujos de potencia. Un argumento de estadísticos de orden hace demostrable el nivel de
+cobertura para el modelo de segundo orden. En PEGASE-2869 las cotas de todas las barras, caídas y puntas de rama
+toman unos 10 s. Explicación completa en [METODO.md](METODO.md).
+
+## Por dónde empezar
+
+| Documento | Qué tiene |
+|---|---|
+| [paper/](paper/) | El manuscrito (`main.tex`), tablas, figuras, carta al editor y lo que falta para enviar ([paper/README.md](paper/README.md)). |
+| [METODO.md](METODO.md) | El método del paper explicado: problema, construcción, garantía, versiones, costo y dónde está cada pieza en el código. |
+| [RESULTS.md](RESULTS.md) | Todos los resultados, generados desde los CSV. Las del paper son las **secciones 27 a 29**; la 29 es la lista de afirmaciones con su respaldo y su límite. |
+| [RELATED_WORK.md](RELATED_WORK.md) | Revisión bibliográfica por pasadas; la quinta y la sexta son las del paper. |
+
+## Cómo se llegó aquí
+
+El repositorio empezó como la revisión de un manuscrito rechazado sobre **CD-HIM** (*Correlation-Driven Hybrid
+Interval Method*: elipse o caja por rama). La auditoría de su código (`finalFinalCode.py`) encontró un error de signo
+en el Jacobiano, una linealización en arranque plano, un umbral γ_th sin efecto y ninguna validación contra AC. Se
+reescribió todo como el paquete `cdhim/`, con LU disperso y Monte Carlo AC (secciones 1 a 16 de RESULTS.md). Después
+se exploró una versión de aritmética afín con encierros verificados (secciones 17 a 26). Ninguna de las dos daba un
+aporte fuerte a escala de transmisión. La corrección de segundo orden de las cotas (sección 27) mostró que el rango
+del término cuadrático, y no sus momentos, es lo que restaura la cobertura; de ahí salió el paper actual (secciones
+28 y 29).
+
+Los documentos de las etapas anteriores (auditoría `AUDIT.md`, registro de cambios `CAMBIOS.md`, plan
+`CHECKLIST_AA.md` y la explicación del encierro verificado en el `METODO.md` anterior) se retiraron del árbol y
+siguen en el historial de git:
+
+```bash
+git show 66b7541:AUDIT.md          # también CAMBIOS.md, CHECKLIST_AA.md, METODO.md
+```
+
+El paquete se sigue llamando `cdhim` por esa historia; el paper no usa la elipse ni la selección por rama.
 
 ## Instalación
 
@@ -18,81 +54,86 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Probado con Python 3.12.10, pandapower 3.5.6, NumPy 2.4.6 y SciPy 1.18.1.
+Probado con Python 3.12, pandapower 3.5.6, NumPy 2.4.6 y SciPy 1.18.1.
 
-## Uso
+## Uso: lo que necesita el paper
 
 ```bash
-python -m cdhim ieee33                       # resumen del método en el punto de diseño
-python -m cdhim pegase2869 --radius coordinate --csv cotas.csv
-python -m cdhim ieee33 --legacy              # reproduce las cifras del manuscrito enviado
-python -m pytest                             # 326 pruebas unitarias
-python experiments/run_all.py                # regenera todos los CSV de results/ (2 a 2,5 h; C1 es lo más lento)
-python experiments/run_all.py b1 c5          # solo algunos experimentos
-python experiments/run_all.py x1             # exploratorio: resto de segundo orden y aritmética afín (unos 20 min)
-python experiments/run_all.py x2 x3          # Puerta 2 del checklist: pocas fuentes por zona (unos 40 min); x3 usa los CSV de x2
-python experiments/run_all.py x4 x5 x6 x7    # prueba crítica de los cinco aportes posibles (usan los CSV de x2; x7 necesita cvxpy)
-python experiments/run_all.py x8             # opción A: encierros en redes de distribución frente a lo publicado (descarga 4 casos de MATPOWER 7.1)
-python experiments/run_all.py x9 x10         # baseline de Krawczyk y red trifásica desbalanceada (secciones 26.1 y 26.7)
-python experiments/run_all.py x12            # encierro verificado, referencia certificada y subdivisión (unas 2 h; usa los módulos de x9 y x10)
-python experiments/run_all.py x13 x14        # escala (más de 1 h, a solas para los tiempos; descarga 3 casos de MATPOWER) y barras PV
-python experiments/run_all.py b4 b5          # corrección de segundo orden (B4: punto de diseño, barrido y tiempos, unas 2,5 h) y formas afines (B5: punto de diseño)
+python -m pytest                             # 330 pruebas unitarias (poco más de 1 min)
+python experiments/check_paper_numbers.py    # comprueba que las cifras de paper/main.tex coinciden con los CSV
+python experiments/b4_second_order.py        # B4: corrección de segundo orden, punto de diseño, barrido y tiempos (unas 2,5 h)
+python experiments/b5_affine_forms.py        # B5: cotas desde las formas afines, punto de diseño
 python experiments/b5_affine_forms.py sweep  # B5: barrido carga x delta (unas 2 h); también: surrogate, radii
 python experiments/b6_correlated.py          # B6: fuentes correlacionadas como símbolos compartidos (unos 30 min)
 python experiments/b7_generality.py          # B7: cobertura simultánea e IEEE-118 / PEGASE-1354 (unas 2 h)
 python experiments/b8_ppf_baselines.py       # B8: cumulantes y estimación por puntos (unos 40 min)
 python experiments/b9_branch_currents.py     # B9: corrientes de rama (unos 40 min)
 python experiments/b10_marginals.py          # B10: distribuciones no uniformes (unos 30 min)
+python experiments/b11_certified.py          # B11: nivel certificado; también: timing (Tabla de costo)
 python experiments/b12_gaussian_variant.py   # B12: variante angosta sin garantía (unos 40 min); también: timing
-python experiments/figures_paper.py compute  # datos de la Fig. 1 del paper (forma del término cuadrático)
+python experiments/b13_empirical_quantile.py # B13: frente al cuantil empírico (Wilks) de L + Q y de flujos AC (unos 20 min)
+python experiments/b14_misspecified_law.py   # B14: ley de entrada mal especificada (1 a 1,5 h; usa B13)
+python experiments/figures_paper.py compute  # datos de la Fig. 1 (forma del término cuadrático)
 python experiments/figures_paper.py          # figuras del paper en paper/figures/
 python experiments/tables_paper.py           # tablas del paper en paper/tables/
-python experiments/build_report.py           # reconstruye RESULTS.md a partir de los CSV
-python experiments/figures.py                # figuras en results/figures/
+python experiments/build_report.py           # reconstruye RESULTS.md desde los CSV (segundos)
 ```
 
-Todos los parámetros (δ, γ_th, δ_stab, nivel de confianza, tamaños de muestra, semilla) están en
-[config.yaml](config.yaml). Cada CSV de `results/` lleva al lado un `.meta.json` con la semilla, el tamaño
-de muestra, el script que lo generó y las versiones de las librerías.
+B4 y B5 regeneran las mismas muestras AC de B1 y C1 (misma semilla), así que no hace falta correr esos antes.
+
+Todos los parámetros (δ, nivel de confianza, tamaños de muestra, semilla) están en [config.yaml](config.yaml). Cada
+CSV de `results/` lleva al lado un `.meta.json` con la semilla, el tamaño de muestra, el script que lo generó y las
+versiones de las librerías.
+
+### Experimentos de las etapas anteriores
+
+Siguen ejecutables y alimentan las secciones 1 a 26 de RESULTS.md; el paper no los necesita, salvo C7 y C8
+(escala y comparación de tiempos, que cita la sección 28.5).
+
+```bash
+python experiments/run_all.py                # A, B1 a B3 y C1 a C8: revisión de CD-HIM (2 a 2,5 h)
+python experiments/run_all.py x1 x2 x3       # aritmética afín: resto de segundo orden, pocas fuentes, peor vértice
+python experiments/run_all.py x4 x5 x6 x7    # los cinco aportes posibles (x7 necesita cvxpy)
+python experiments/run_all.py x8 x9 x10      # encierros en distribución, Krawczyk, red trifásica
+python experiments/run_all.py x12 x13 x14    # encierro verificado, escala, barras PV
+python -m cdhim ieee33 --legacy              # cifras del manuscrito de CD-HIM, con el Jacobiano original
+```
 
 ## Estructura
 
+**Lo que usa el paper**
+
 | Ruta | Contenido |
 |---|---|
-| `cdhim/geometry.py` | Cajas (covarianza, 3σ, afín), elipse, G, κ, radios, Mahalanobis. Funciones puras. |
-| `cdhim/core.py` | Algoritmo 1: selección por rama e intervalos de salida. Definiciones de CRI. |
-| `cdhim/powerflow.py` | Jacobiano disperso, Newton-Raphson y solver AC por lotes. |
-| `cdhim/study.py` | Punto de operación → LU disperso (SuperLU) → coeficientes afines. |
-| `cdhim/uncertainty.py` | Distribuciones de los símbolos de ruido, Σ_ε, cópula gaussiana. |
-| `cdhim/validation.py` | Monte Carlo: violación por barra, por rama y a nivel sistema, contra el modelo lineal y contra AC. |
-| `cdhim/network.py` | Carga de casos (pandapower, PGLib y alimentadores de MATPOWER 7.1, a los que aplica la conversión de unidades escrita en sus archivos). |
-| `cdhim/zones.py` | Zonas para fuentes agregadas (bisección espectral de la topología). |
-| `cdhim/second_order.py` | Modelo de segundo orden de \|V\| (forma cuadrática exacta por barra) y cotas de referencia. |
-| `cdhim/enclosure.py` | Encierro por punto fijo (sin redondeo dirigido): cota del resto en rectangulares (sección 22) y en forma de inyección de corriente (sección 25), y `voltage_enclosure`. |
-| `cdhim/halfdisk.py` | Incertidumbre en semidiscos (generación con inversor): estudio sobre las cajas que los cubren, primer orden exacto sobre los semidiscos, búsqueda local de extremos. |
-| `cdhim/distflow.py` | Línea base para redes radiales: reimplementación de Sou, Khong y Sandberg (2026), con su regla de montaje. |
-| `cdhim/discs.py` | Línea base para cualquier topología con barras PQ: discos de Wang, Bernstein, Le Boudec y Paolone (2018). |
-| `cdhim/verified.py` | Encierro **verificado** en punto flotante para redes PQ: tubo alrededor del modelo de segundo orden (existencia y unicidad), cota conjunta de primer y segundo orden y cotas de \|V\| con redondeo dirigido (sección 26.3). |
-| `cdhim/verified_vi.py` | La misma verificación en forma voltaje-corriente, que admite barras PV (sección 26.6). |
-| `cdhim/certified.py` | Referencias certificadas: puntos interiores verificados y rango exacto por bisección de la caja (sección 26.4). |
-| `cdhim/krawczyk.py` | Línea base intervalar: operador de Krawczyk paramétrico, por desbalance de potencia o por inyección de corriente (sección 26.1). |
-| `cdhim/threephase.py` | Redes trifásicas desbalanceadas en el dominio de fases, con cargas en estrella (sección 26.7). |
-| `cdhim/correction.py` | Corrección de segundo orden de las cotas CD-HIM: media exacta, varianza y rango muestreados del término cuadrático, q en los vértices, elipse exterior a E + rango (sección 27). |
-| `cdhim/affine_forms.py` | Salidas desde las formas afines sin elipse: barras y caídas por rama, radios afín y de Bernstein, modelo de segundo orden por objetivo sin formar H, búsqueda del peor vértice (sección 28). |
-| `cdhim/knomial.py` | RAA-K: reescritura k-nomial por presupuesto diagonal y su cota. Port de `ibex-lib/raak/affine/ibex_KNomial.h`, validado contra `tests/data/knomial_golden.txt`. |
-| `experiments/` | Un script por experimento (B1 a C8; B4 y B5 son posteriores a la revisión: secciones 27 a 29), `build_report.py` (arma RESULTS.md) y `figures.py`. Los scripts `x1_` a `x14_` son de la versión de aritmética afín (secciones 17 a 26 de RESULTS.md): no los pidieron los revisores. `report_x12.py` arma las tablas de la sección 26. |
+| `cdhim/powerflow.py` | Jacobiano disperso, Newton-Raphson y solver AC por lotes (la referencia de Monte Carlo). |
+| `cdhim/study.py` | Punto de operación → LU disperso (SuperLU, COLAMD) → coeficientes afines de las inyecciones. |
+| `cdhim/second_order.py` | Modelo de segundo orden exacto de \|V\| en coordenadas rectangulares (`SecondOrder`), sin formar H_i. |
+| `cdhim/affine_forms.py` | El método: objetivos (barras, caídas, corrientes), radios de Bernstein y afín, rango muestreado del término no lineal (`NonlinearSampler`, `quadratic_ranges`), nivel certificado (`certified_split`, `certified_bernstein`), fuentes correlacionadas (`FactorModel`). |
+| `cdhim/correction.py` | Corrección de segundo orden por momentos y por rango (sección 27): la comparación que motiva el paper. |
+| `cdhim/uncertainty.py` | Leyes de los símbolos de ruido, covarianza, cópula gaussiana. |
+| `cdhim/validation.py` | Violación por objetivo, por barra y a nivel sistema contra el modelo lineal y contra AC. |
+| `cdhim/network.py` | Carga de casos (pandapower, PGLib, MATPOWER 7.1). |
+| `cdhim/config.py`, `config.yaml` | Parámetros. |
+| `experiments/b4_*` a `b12_*` | Un script por experimento del paper. |
+| `experiments/figures_paper.py`, `tables_paper.py`, `check_paper_numbers.py` | Figuras, tablas y comprobación de cifras del manuscrito. |
+| `experiments/build_report.py`, `results_text*.py`, `report_*.py` | Arman RESULTS.md desde los CSV. |
+| `results/` | CSV y `.meta.json` de cada experimento. |
 | `tests/` | Pruebas unitarias. |
-| `finalFinalCode.py` | Código original, sin modificar. Se conserva como referencia de la auditoría. |
 
-## Modo `legacy`
+**De las etapas anteriores**
 
-El código original evalúa el Jacobiano en arranque plano y con un error de signo en ∂P/∂θ (ver AUDIT.md).
-El paquete nuevo usa por defecto el Jacobiano exacto en el punto AC convergido. Para reproducir las cifras del
-manuscrito enviado: `linearization.point: flat` y `linearization.jacobian: legacy_signbug` en `config.yaml`,
-o la opción `--legacy`. La prueba `tests/test_powerflow.py::test_legacy_mode_reproduces_the_submitted_figures`
-verifica que ese modo da 16/31 ramas, CRI 86,70 % y la rama 5–6 de la Fig. 4.
+| Ruta | Contenido |
+|---|---|
+| `cdhim/core.py`, `cdhim/geometry.py` | CD-HIM: selección Elipse/Caja por rama, G, κ, CRI. |
+| `cdhim/zones.py` | Fuentes agregadas por zonas (bisección espectral). |
+| `cdhim/enclosure.py`, `verified.py`, `verified_vi.py`, `certified.py` | Encierro por punto fijo y encierro verificado con redondeo dirigido (sección 26). |
+| `cdhim/krawczyk.py`, `distflow.py`, `discs.py` | Líneas base de encierros: Krawczyk, Sou et al. (2026), Wang et al. (2018). |
+| `cdhim/halfdisk.py`, `threephase.py`, `knomial.py` | Semidiscos de inversores, redes trifásicas, operador RAA-K. |
+| `experiments/a_*`, `b1_*` a `b3_*`, `c*_`, `x*_` | Experimentos de la revisión de CD-HIM y de la versión de aritmética afín. |
+| `finalFinalCode.py` | Código original de CD-HIM, sin modificar; es la referencia del modo `--legacy`. |
 
 ## Datos
 
-`pglib_opf_case2869_pegase.m` se descarga de [PGLib-OPF](https://github.com/power-grid-lib/pglib-opf) a `data/`
-en el primer uso (misma fuente que el script original). Los demás casos vienen con pandapower.
+`pglib_opf_case2869_pegase.m` y `pglib_opf_case1354_pegase.m` se descargan de
+[PGLib-OPF](https://github.com/power-grid-lib/pglib-opf) a `data/` en el primer uso. Los casos de distribución de
+las etapas anteriores se descargan de MATPOWER 7.1. Los demás vienen con pandapower.

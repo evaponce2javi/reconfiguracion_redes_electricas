@@ -368,13 +368,67 @@ def t_b12(h):
                                         ("w", "Ancho / certificada, mediana", ".2f")])
 
 
+B13_NAMES = {"ours_certified": "cota certificada (Bernstein a α_L + rango de 4.000 muestras de Q)",
+             "ours_bernstein_only": "solo el radio de Bernstein, sin el rango de Q",
+             "emp_so_4000": "cuantil empírico de L + Q, 4.000 muestras",
+             "emp_so_pac_4000": "cuantil empírico de L + Q, 4.000 muestras, garantía por objetivo al 95 %",
+             "emp_so_pac_10000": "cuantil empírico de L + Q, 10.000 muestras, garantía por objetivo al 95 %",
+             "emp_ac_4000": "cuantil empírico de 4.000 flujos AC",
+             "emp_ac_pac_4000": "cuantil empírico de 4.000 flujos AC, garantía por objetivo al 95 % (Wilks)"}
+
+
+def t_b13(h):
+    d = _csv(h, "b13_empirical_quantile")
+    rows = []
+    for kind, lab in B13_NAMES.items():
+        for tg, tl in (("bus", "barra"), ("drop", "caída"), ("current", "corriente")):
+            g = d[(d.kind == kind) & (d.target == tg)]
+            rows.append({"m": lab, "tg": tl, "bad": int((g.n_over_alpha > 0).sum()), "worst": g.max_pct.max(),
+                         "frac": 100 * g.frac_over_alpha.mean(), "wac": g.width_over_ac_quantile_median.median(),
+                         "wo": g.width_over_ours_median.median(), "t": g[g.case == "pglib_opf_case2869_pegase"].t_method_s.median()})
+    return h.table(pd.DataFrame(rows), [("m", "Método", None), ("tg", "Objetivo", None),
+                                        ("bad", "Celdas con alguno sobre 0,27 % (de 12)", "d"), ("worst", "Peor violación (%)", ".3f"),
+                                        ("frac", "Objetivos sobre 0,27 %, media (%)", ".2f"),
+                                        ("wac", "Ancho / cuantil AC, mediana", ".2f"), ("wo", "Ancho / cota certificada, mediana", ".2f"),
+                                        ("t", "Tiempo en PEGASE-2869 (s, corridas en paralelo)", ".1f")])
+
+
+B14_NAMES = {"ours_var13": "cota del paper (varianza ≤ 1/3)", "ours_robust": "cota robusta (solo soporte; Q también con ±1)",
+             "wilks_ac": "Wilks, 4.000 flujos AC uniformes", "wilks_ac_2pt": "Wilks, 4.000 flujos AC de dos puntos ±1",
+             "wilks_so": "Wilks sobre L + Q, 4.000 muestras uniformes"}
+B14_LAWS = {"uniform": "uniforme (la supuesta)", "beta0505_ushape": "en U, Beta(0,5; 0,5)", "rademacher": "dos puntos ±1",
+            "beta25_support": "Beta(2,5) asimétrica", "triangular": "triangular"}
+
+
+def t_b14(h):
+    d = _csv(h, "b14_misspecified_law")
+    rows = []
+    for law, ll in B14_LAWS.items():
+        for kind, kl in B14_NAMES.items():
+            r = {"law": ll, "m": kl}
+            for tg in ("bus", "drop", "current"):
+                g = d[(d.true_law == law) & (d.kind == kind) & (d.target == tg)]
+                r[f"bad_{tg}"] = int((g.n_over_alpha > 0).sum())
+                r[f"w_{tg}"] = g.max_pct.max()
+            g = d[(d.true_law == law) & (d.kind == kind) & (d.target == "bus")]
+            r["wac"] = g.width_over_ac_quantile_median.median()
+            r["wo"] = g.width_over_ours_var13_median.median()
+            rows.append(r)
+    return h.table(pd.DataFrame(rows), [("law", "Ley real", None), ("m", "Método (calibrado con la uniforme)", None),
+                                        ("bad_bus", "Barras: celdas sobre 0,27 %", "d"), ("w_bus", "Barras: peor (%)", ".2f"),
+                                        ("bad_drop", "Caídas: celdas", "d"), ("w_drop", "Caídas: peor (%)", ".2f"),
+                                        ("bad_current", "Corrientes: celdas", "d"), ("w_current", "Corrientes: peor (%)", ".2f"),
+                                        ("wac", "Ancho barras / cuantil AC de esa ley", ".2f"), ("wo", "Ancho barras / cota del paper", ".2f")])
+
+
 def tables(h):
     return {"b4_design": lambda: t_b4_design(h), "b4_sweep": lambda: t_b4_sweep(h), "b4_timing": lambda: t_b4_timing(h),
             "b5_design": lambda: t_b5_design(h), "b5_vertex": lambda: t_b5_vertex(h), "b5_sweep": lambda: t_b5_sweep(h),
             "b5_surrogate": lambda: t_b5_surrogate(h), "b5_radii": lambda: t_b5_radii(h),
             "b6_bus": lambda: t_b6(h, "bus"), "b6_drop": lambda: t_b6(h, "drop"),
             "b7_design": lambda: t_b7_design(h), "b7_grid": lambda: t_b7_grid(h),
-            "b8": lambda: t_b8(h), "b11": lambda: t_b11(h), "b12": lambda: t_b12(h), "b11_timing": lambda: t_b11_timing(h), "b9": lambda: t_b9(h), "b10": lambda: t_b10(h), "b5_n250": lambda: t_b5_n250(h)}
+            "b8": lambda: t_b8(h), "b11": lambda: t_b11(h), "b12": lambda: t_b12(h), "b11_timing": lambda: t_b11_timing(h), "b9": lambda: t_b9(h), "b10": lambda: t_b10(h), "b5_n250": lambda: t_b5_n250(h),
+            "b13": lambda: t_b13(h), "b14": lambda: t_b14(h)}
 
 
 # ----------------------------------------------------------------------------- numbers quoted in the text
