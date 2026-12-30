@@ -421,6 +421,32 @@ def t_b14(h):
                                         ("wac", "Ancho barras / cuantil AC de esa ley", ".2f"), ("wo", "Ancho barras / cota del paper", ".2f")])
 
 
+B15_NAMES = {"ours_var13": "cota del paper (Q del modelo de 2.º orden)", "hyb_var13": "híbrida (residuo AC, varianza ≤ 1/3)",
+             "ours_robust": "cota robusta", "hyb_robust_uni": "híbrida robusta, residuo solo uniforme (4.000 flujos)",
+             "hyb_robust": "híbrida robusta, residuo uniforme y ±1 (8.000 flujos)", "wilks_ac": "Wilks, flujos AC"}
+B15_LAWS = dict(B14_LAWS)
+
+
+def t_b15(h):
+    d = pd.concat([_csv(h, "b14_misspecified_law"), _csv(h, "b15_hybrid_residual")])
+    rows = []
+    for law, ll in B15_LAWS.items():
+        for kind, kl in B15_NAMES.items():
+            r = {"law": ll, "m": kl}
+            for tg in ("bus", "drop", "current"):
+                g = d[(d.true_law == law) & (d.kind == kind) & (d.target == tg)]
+                r[f"bad_{tg}"] = int((g.n_over_alpha > 0).sum())
+                r[f"w_{tg}"] = g.max_pct.max()
+            g = d[(d.true_law == law) & (d.kind == kind)]
+            r["wac"] = g.width_over_ac_quantile_median.median()
+            rows.append(r)
+    return h.table(pd.DataFrame(rows), [("law", "Ley real", None), ("m", "Método", None),
+                                        ("bad_bus", "Barras: celdas sobre 0,27 %", "d"), ("w_bus", "Barras: peor (%)", ".2f"),
+                                        ("bad_drop", "Caídas: celdas", "d"), ("w_drop", "Caídas: peor (%)", ".2f"),
+                                        ("bad_current", "Corrientes: celdas", "d"), ("w_current", "Corrientes: peor (%)", ".2f"),
+                                        ("wac", "Ancho / cuantil AC de esa ley", ".2f")])
+
+
 def tables(h):
     return {"b4_design": lambda: t_b4_design(h), "b4_sweep": lambda: t_b4_sweep(h), "b4_timing": lambda: t_b4_timing(h),
             "b5_design": lambda: t_b5_design(h), "b5_vertex": lambda: t_b5_vertex(h), "b5_sweep": lambda: t_b5_sweep(h),
@@ -428,7 +454,8 @@ def tables(h):
             "b6_bus": lambda: t_b6(h, "bus"), "b6_drop": lambda: t_b6(h, "drop"),
             "b7_design": lambda: t_b7_design(h), "b7_grid": lambda: t_b7_grid(h),
             "b8": lambda: t_b8(h), "b11": lambda: t_b11(h), "b12": lambda: t_b12(h), "b11_timing": lambda: t_b11_timing(h), "b9": lambda: t_b9(h), "b10": lambda: t_b10(h), "b5_n250": lambda: t_b5_n250(h),
-            "b13": lambda: t_b13(h), "b14": lambda: t_b14(h)}
+            "b13": lambda: t_b13(h), "b14": lambda: t_b14(h),
+            "b15": lambda: t_b15(h)}
 
 
 # ----------------------------------------------------------------------------- numbers quoted in the text

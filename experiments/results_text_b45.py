@@ -389,6 +389,22 @@ puntos. Mismas 12 celdas.
 - **Correlación.** El mismo argumento no da ventaja con fuentes correlacionadas: sin la estructura de dependencia,
   ningún método probabilístico certifica (28.6); solo el peor caso.
 
+### 28.16 Cota híbrida: radio para la parte lineal y rango del residuo AC (B15)
+
+**Por qué.** Mezclar Wilks con el método: la parte lineal se acota con el radio de Bernstein y el resto, con el rango de
+(AC − lineal) en flujos AC en vez del término cuadrático del modelo. Con la ley de calibración correcta, el nivel vale
+para la solución AC, sin modelo de segundo orden. Mismas celdas, leyes y muestras de validación que B14.
+
+{{b15}}
+
+*Script: `experiments/b15_hybrid_residual.py` · CSV: `results/b15_hybrid_residual.csv`*
+
+- **El ancho no cambia**: la híbrida mide lo mismo que la cota del paper, porque casi todo el ancho es del radio lineal.
+- **La híbrida robusta con residuo uniforme y ±1 no falla en ninguna ley**, incluida la de dos puntos en transmisión,
+  donde la cota robusta falla. Pero se calibra con flujos AC de esa misma ley (otra semilla) y necesita 8.000 flujos.
+- **Sin los flujos de dos puntos falla con esa ley** (híbrida robusta con residuo solo uniforme).
+- El tiempo de cómputo no se midió.
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines

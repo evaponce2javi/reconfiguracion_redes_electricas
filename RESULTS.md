@@ -3804,6 +3804,53 @@ puntos. Mismas 12 celdas.
 - **Correlación.** El mismo argumento no da ventaja con fuentes correlacionadas: sin la estructura de dependencia,
   ningún método probabilístico certifica (28.6); solo el peor caso.
 
+### 28.16 Cota híbrida: radio para la parte lineal y rango del residuo AC (B15)
+
+**Por qué.** Mezclar Wilks con el método: la parte lineal se acota con el radio de Bernstein y el resto, con el rango de
+(AC − lineal) en flujos AC en vez del término cuadrático del modelo. Con la ley de calibración correcta, el nivel vale
+para la solución AC, sin modelo de segundo orden. Mismas celdas, leyes y muestras de validación que B14.
+
+| Ley real | Método | Barras: celdas sobre 0,27 % | Barras: peor (%) | Caídas: celdas | Caídas: peor (%) | Corrientes: celdas | Corrientes: peor (%) | Ancho / cuantil AC de esa ley |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| uniforme (la supuesta) | cota del paper (Q del modelo de 2.º orden) | 0 | 0,04 | 0 | 0,06 | 0 | 0,10 | 2,07 |
+| uniforme (la supuesta) | híbrida (residuo AC, varianza ≤ 1/3) | 0 | 0,01 | 0 | 0,01 | 0 | 0,03 | 2,09 |
+| uniforme (la supuesta) | cota robusta | 0 | 0,01 | 0 | 0,02 | 0 | 0,00 | 2,71 |
+| uniforme (la supuesta) | híbrida robusta, residuo solo uniforme (4.000 flujos) | 0 | 0,00 | 0 | 0,00 | 0 | 0,03 | 2,66 |
+| uniforme (la supuesta) | híbrida robusta, residuo uniforme y ±1 (8.000 flujos) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 2,70 |
+| uniforme (la supuesta) | Wilks, flujos AC | 3 | 0,41 | 1 | 0,31 | 5 | 0,46 | 1,13 |
+| en U, Beta(0,5; 0,5) | cota del paper (Q del modelo de 2.º orden) | 1 | 0,27 | 1 | 0,43 | 1 | 0,82 | 1,73 |
+| en U, Beta(0,5; 0,5) | híbrida (residuo AC, varianza ≤ 1/3) | 0 | 0,24 | 0 | 0,09 | 2 | 0,32 | 1,74 |
+| en U, Beta(0,5; 0,5) | cota robusta | 0 | 0,14 | 0 | 0,17 | 0 | 0,00 | 2,25 |
+| en U, Beta(0,5; 0,5) | híbrida robusta, residuo solo uniforme (4.000 flujos) | 0 | 0,09 | 0 | 0,02 | 2 | 0,32 | 2,20 |
+| en U, Beta(0,5; 0,5) | híbrida robusta, residuo uniforme y ±1 (8.000 flujos) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 2,24 |
+| en U, Beta(0,5; 0,5) | Wilks, flujos AC | 12 | 3,43 | 12 | 3,19 | 12 | 3,82 | 0,97 |
+| dos puntos ±1 | cota del paper (Q del modelo de 2.º orden) | 9 | 25,78 | 7 | 25,26 | 8 | 25,54 | 1,28 |
+| dos puntos ±1 | híbrida (residuo AC, varianza ≤ 1/3) | 9 | 25,78 | 7 | 25,26 | 9 | 50,22 | 1,28 |
+| dos puntos ±1 | cota robusta | 8 | 25,58 | 6 | 25,26 | 0 | 0,02 | 1,67 |
+| dos puntos ±1 | híbrida robusta, residuo solo uniforme (4.000 flujos) | 9 | 25,78 | 6 | 25,26 | 9 | 50,22 | 1,62 |
+| dos puntos ±1 | híbrida robusta, residuo uniforme y ±1 (8.000 flujos) | 0 | 0,04 | 0 | 0,02 | 0 | 0,07 | 1,66 |
+| dos puntos ±1 | Wilks, flujos AC | 12 | 100,00 | 12 | 72,66 | 12 | 100,00 | 0,74 |
+| Beta(2,5) asimétrica | cota del paper (Q del modelo de 2.º orden) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 5,19 |
+| Beta(2,5) asimétrica | híbrida (residuo AC, varianza ≤ 1/3) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 5,20 |
+| Beta(2,5) asimétrica | cota robusta | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 6,75 |
+| Beta(2,5) asimétrica | híbrida robusta, residuo solo uniforme (4.000 flujos) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 6,64 |
+| Beta(2,5) asimétrica | híbrida robusta, residuo uniforme y ±1 (8.000 flujos) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 6,77 |
+| Beta(2,5) asimétrica | Wilks, flujos AC | 0 | 0,00 | 0 | 0,00 | 0 | 0,20 | 2,75 |
+| triangular | cota del paper (Q del modelo de 2.º orden) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 2,85 |
+| triangular | híbrida (residuo AC, varianza ≤ 1/3) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 2,87 |
+| triangular | cota robusta | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 3,74 |
+| triangular | híbrida robusta, residuo solo uniforme (4.000 flujos) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 3,67 |
+| triangular | híbrida robusta, residuo uniforme y ±1 (8.000 flujos) | 0 | 0,00 | 0 | 0,00 | 0 | 0,00 | 3,74 |
+| triangular | Wilks, flujos AC | 0 | 0,02 | 0 | 0,02 | 0 | 0,12 | 1,52 |
+
+*Script: `experiments/b15_hybrid_residual.py` · CSV: `results/b15_hybrid_residual.csv`*
+
+- **El ancho no cambia**: la híbrida mide lo mismo que la cota del paper, porque casi todo el ancho es del radio lineal.
+- **La híbrida robusta con residuo uniforme y ±1 no falla en ninguna ley**, incluida la de dos puntos en transmisión,
+  donde la cota robusta falla. Pero se calibra con flujos AC de esa misma ley (otra semilla) y necesita 8.000 flujos.
+- **Sin los flujos de dos puntos falla con esa ley** (híbrida robusta con residuo solo uniforme).
+- El tiempo de cómputo no se midió.
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines
