@@ -1,0 +1,24 @@
+{
+  "table": "b15_hybrid_residual",
+  "script": "b15_hybrid_residual.py",
+  "generated_utc": "2026-12-30T18:42:32+00:00",
+  "git_commit": "065c03b",
+  "versions": {
+    "python": "3.13.18",
+    "pandapower": "3.5.6",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+  },
+  "n_samples": 20000,
+  "alpha": 0.0027000000000000357,
+  "n_calibration": 4000,
+  "laws": [
+    "uniform",
+    "beta0505_ushape",
+    "rademacher",
+    "beta25_support",
+    "triangular"
+  ],
+  "note": "Bernstein radius for the linear part plus the range of the AC residual; same cells, calibration seeds and validation samples as B14"
+}
