@@ -13,3 +13,4 @@ paper/*.log
 paper/*.out
 paper/*.spl
 paper/*.pdf
+data/*.csv
