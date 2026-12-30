@@ -1,7 +1,8 @@
 # Trabajos relacionados
 
 Revisión por pasadas, en el orden en que se hicieron. Las del paper actual son la **quinta** (capa
-probabilística) y la **sexta** (estado del arte de la contribución principal). Las cuatro primeras son de la etapa
+probabilística), la **sexta** (estado del arte de la contribución principal) y la **séptima** (frente al cuantil
+empírico de B13 y a la ley mal especificada de B14). Las cuatro primeras son de la etapa
 de aritmética afín y encierros verificados; mencionan las "puertas" y partes del plan de esa etapa
 (`CHECKLIST_AA.md`, retirado; ver README).
 
@@ -564,3 +565,41 @@ AND (quantile OR tail OR "confidence interval"); y "linearization error" AND "ch
 rango del término de segundo orden, no sus momentos (B4: los momentos fallan en 15 de 25 celdas de PEGASE). Con
 ese rango y un radio de concentración, las cotas linealizadas cubren frente a AC en voltajes, caídas y corrientes
 hasta 2.869 barras, donde cumulantes, estimación por puntos y 3σ no cubren (B8, B9).
+
+---
+
+## Séptima pasada: ¿está publicado lo que plantean B13 y B14? (30-12-2026)
+
+**Método.** Búsqueda web (no IEEE Xplore ni Scopus): Wilks e intervalos de tolerancia en flujo de potencia,
+enfoque de escenarios, predicción conforme, concentración y DRO, sustitutos con garantía PAC, ley de entrada mal
+especificada. Se leyeron por fragmentos tres preprints de arXiv (teoremas y secciones de garantía) y un cuarto para
+descartarlo. **No reemplaza una búsqueda en bases indexadas con texto completo.**
+
+### Lo más cercano
+
+| Trabajo | Qué hace | Qué nos afecta | Nivel |
+|---|---|---|---|
+| Pareek, Deka y Misra (2023, v3 2024), "Data-efficient strategies for probabilistic voltage envelopes under network contingencies", arXiv 2310.00763 | Envolventes de voltaje como máximo y mínimo de T muestras, con garantía (ε, δ): T ≥ ln(1/δ)/ln(1/(1−ε/2)) (su Teorema 1). Evalúa las muestras con un proceso gaussiano | **La garantía por estadísticos de orden para envolventes de voltaje ya está escrita.** IEEE 30, ε = 2 %, carga uniforme ±10 %; la ley se supone conocida | Fragmentos del texto |
+| Pareek, Misra y Deka (PSCC 2026), "Learning power flow with confidence", arXiv 2308.07867 | Riesgo de violación de voltaje con proceso gaussiano y cotas de Hoeffding; hasta 1.354 barras | Estima la probabilidad de violar un límite, no construye cotas al 0,27 %. El supuesto es el del proceso gaussiano | Fragmentos del texto |
+| Bouchkati et al. (2026), arXiv 2608.30889 (ya en la sexta pasada) | Intervalos de voltaje conformes sobre el error de un simulador, ampliados ante un cambio de la distribución de los errores | Trata la ley mal supuesta desde los datos de calibración. Hasta 141 barras. Su cuantil conforme usa ⌈(n+1)(1−α)⌉, el mismo argumento de intercambiabilidad que nuestro nivel certificado | Fragmentos del texto |
+| Xia et al. (2026), arXiv 2604.00673 | Densidad de voltaje con redes invertibles | Sin cotas ni cobertura; no compite | Texto completo |
+
+Los antecedentes generales son Wilks (1941), *Annals of Mathematical Statistics* 12(1), y Calafiore y Campi
+(2006), IEEE TAC 51(5). Se citan de memoria: no se releyeron en esta pasada.
+
+### Lo que no apareció
+
+- Una comparación, en las colas (0,27 %) y a escala de transmisión, entre una cota por concentración más rango y el
+  cuantil empírico de flujos AC (Wilks) con el mismo costo.
+- Una medición de cómo fallan los dos cuando la ley real de las inyecciones no es la supuesta.
+- Un trabajo que use estadísticos de orden **directamente sobre flujos AC** para cotas de voltaje o corriente.
+
+### Consecuencias para el paper
+
+- No presentar como aporte la garantía por estadísticos de orden ni el nivel certificado α − 2/(n+1): son el
+  argumento estándar (Wilks, escenarios, conforme) y en voltajes ya lo usan Pareek et al.
+- B13 (Wilks sobre AC: ≈1,13 veces el cuantil AC; nuestra cota: ≈2,0 a 2,1) tiene que ir en el paper. Un revisor
+  que conozca cualquiera de estos trabajos lo pedirá.
+- Lo que parece defendible es la **evaluación**: cuándo conviene cada cosa, con la ley mal especificada como segundo
+  resultado.
+
