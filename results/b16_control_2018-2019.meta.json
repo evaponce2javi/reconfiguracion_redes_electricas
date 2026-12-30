@@ -1,0 +1,16 @@
+{
+  "table": "b16_control_2018-2019",
+  "script": "-",
+  "generated_utc": "2026-12-30T19:41:27+00:00",
+  "git_commit": "ce04ec5",
+  "versions": {
+    "python": "3.13.18",
+    "pandapower": "3.5.6",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+  },
+  "test": "2018-2019",
+  "cells": "design cells of B16",
+  "n_samples": 20000
+}

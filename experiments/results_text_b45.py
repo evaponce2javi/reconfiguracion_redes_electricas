@@ -405,6 +405,31 @@ para la solución AC, sin modelo de segundo orden. Mismas celdas, leyes y muestr
 - **Sin los flujos de dos puntos falla con esa ley** (híbrida robusta con residuo solo uniforme).
 - El tiempo de cómputo no se midió.
 
+### 28.17 Errores reales de pronóstico de demanda (B16)
+
+**Por qué.** B14 usa leyes inventadas. Aquí la ley es la de los errores relativos del pronóstico de demanda del día
+anterior de 30 países europeos (ENTSO-E vía Open Power System Data). Calibración 2015-2017, prueba 2018-2020. El
+error estandarizado se escala para que tenga, en la calibración, la varianza de la uniforme que se suponía antes; su
+máximo es unas 4,6 veces el soporte de esa uniforme. Dos casos: cada carga sortea su error por separado, o las
+cargas se asignan a países y toman los errores de una misma hora.
+
+{{b16}}
+
+Controles en las celdas de diseño, para separar el efecto del cambio entre períodos:
+
+{{b16_control}}
+
+*Scripts: `experiments/b16_real_errors.py` y `b16_control.py` · CSV: `results/b16_*.csv`*
+
+- **Suponer la ley uniforme falla**, también con las cotas propias: los errores reales salen del soporte supuesto.
+- **Wilks con errores históricos casi cumple si la ley no cambia, y falla si cambia**, con o sin 2020.
+- **La híbrida con soporte y varianza históricos cumple**, con un símbolo por país cuando hay dependencia, pero es
+  entre cuatro y cinco veces más ancha que el cuantil AC.
+- **Límites.** Solo demanda, sin viento ni solar; errores de país aplicados a barras individuales; asignación de
+  barras a países al azar; se descartan errores de más de 30 % o de más de 8 desviaciones. En las celdas cargadas
+  parte de los flujos no converge (hasta 5.074 de 20.000) y las tasas se calculan sobre los que convergen; las
+  conclusiones no cambian al mirar solo las celdas que sí convergen.
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines

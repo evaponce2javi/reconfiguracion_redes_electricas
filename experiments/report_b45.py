@@ -447,6 +447,41 @@ def t_b15(h):
                                         ("wac", "Ancho / cuantil AC de esa ley", ".2f")])
 
 
+B16_NAMES = {"wilks_uni": "Wilks, ley uniforme supuesta", "hyb_uni": "híbrida, ley uniforme supuesta",
+             "hyb_robust": "híbrida robusta (soporte ±1)", "wilks_hist": "Wilks, errores históricos",
+             "hyb_hist": "híbrida, soporte y varianza históricos", "hyb_hist_zone": "híbrida histórica, un símbolo por país"}
+B16_SCEN = {"iid": "independientes entre cargas", "joint": "dependencia real entre países"}
+
+
+def t_b16(h):
+    d = _csv(h, "b16_real_errors")
+    rows = []
+    for sc, sl in B16_SCEN.items():
+        for kind, kl in B16_NAMES.items():
+            g = d[(d.scenario == sc) & (d.kind == kind)]
+            if len(g):
+                rows.append({"s": sl, "m": kl, "bad": int((g.n_over_alpha > 0).sum()), "n": len(g),
+                             "worst": g.max_pct.max(), "w": g.width_over_ac_quantile_median.median()})
+    return h.table(pd.DataFrame(rows), [("s", "Errores", None), ("m", "Método", None), ("bad", "Casos sobre 0,27 %", "d"),
+                                        ("n", "de", "d"), ("worst", "Peor objetivo (%)", ".2f"),
+                                        ("w", "Ancho / cuantil AC", ".2f")])
+
+
+def t_b16_control(h):
+    rows = []
+    full = _csv(h, "b16_real_errors")
+    runs = [("calibración (sin cambio)", _csv(h, "b16_control_calibration")),
+            ("2018-2019", _csv(h, "b16_control_2018-2019")),
+            ("2018-2020", full[full.load_level == "design"])]
+    for label, d in runs:
+        for sc, kind in (("iid", "wilks_hist"), ("iid", "hyb_hist"), ("joint", "wilks_hist"), ("joint", "hyb_hist_zone")):
+            g = d[(d.scenario == sc) & (d.kind == kind)]
+            rows.append({"t": label, "s": B16_SCEN[sc], "m": B16_NAMES[kind], "bad": int((g.n_over_alpha > 0).sum()),
+                         "worst": g.max_pct.max()})
+    return h.table(pd.DataFrame(rows), [("t", "Período de prueba", None), ("s", "Errores", None), ("m", "Método", None),
+                                        ("bad", "Casos sobre 0,27 % (de 12)", "d"), ("worst", "Peor objetivo (%)", ".2f")])
+
+
 def tables(h):
     return {"b4_design": lambda: t_b4_design(h), "b4_sweep": lambda: t_b4_sweep(h), "b4_timing": lambda: t_b4_timing(h),
             "b5_design": lambda: t_b5_design(h), "b5_vertex": lambda: t_b5_vertex(h), "b5_sweep": lambda: t_b5_sweep(h),
@@ -455,7 +490,8 @@ def tables(h):
             "b7_design": lambda: t_b7_design(h), "b7_grid": lambda: t_b7_grid(h),
             "b8": lambda: t_b8(h), "b11": lambda: t_b11(h), "b12": lambda: t_b12(h), "b11_timing": lambda: t_b11_timing(h), "b9": lambda: t_b9(h), "b10": lambda: t_b10(h), "b5_n250": lambda: t_b5_n250(h),
             "b13": lambda: t_b13(h), "b14": lambda: t_b14(h),
-            "b15": lambda: t_b15(h)}
+            "b15": lambda: t_b15(h),
+            "b16": lambda: t_b16(h), "b16_control": lambda: t_b16_control(h)}
 
 
 # ----------------------------------------------------------------------------- numbers quoted in the text

@@ -3851,6 +3851,56 @@ para la solución AC, sin modelo de segundo orden. Mismas celdas, leyes y muestr
 - **Sin los flujos de dos puntos falla con esa ley** (híbrida robusta con residuo solo uniforme).
 - El tiempo de cómputo no se midió.
 
+### 28.17 Errores reales de pronóstico de demanda (B16)
+
+**Por qué.** B14 usa leyes inventadas. Aquí la ley es la de los errores relativos del pronóstico de demanda del día
+anterior de 30 países europeos (ENTSO-E vía Open Power System Data). Calibración 2015-2017, prueba 2018-2020. El
+error estandarizado se escala para que tenga, en la calibración, la varianza de la uniforme que se suponía antes; su
+máximo es unas 4,6 veces el soporte de esa uniforme. Dos casos: cada carga sortea su error por separado, o las
+cargas se asignan a países y toman los errores de una misma hora.
+
+| Errores | Método | Casos sobre 0,27 % | de | Peor objetivo (%) | Ancho / cuantil AC |
+|---|---|---:|---:|---:|---:|
+| independientes entre cargas | Wilks, ley uniforme supuesta | 36 | 36 | 12,38 | 0,80 |
+| independientes entre cargas | híbrida, ley uniforme supuesta | 33 | 36 | 12,28 | 1,54 |
+| independientes entre cargas | híbrida robusta (soporte ±1) | 33 | 36 | 12,28 | 2,01 |
+| independientes entre cargas | Wilks, errores históricos | 35 | 36 | 1,31 | 1,08 |
+| independientes entre cargas | híbrida, soporte y varianza históricos | 0 | 36 | 0,17 | 4,85 |
+| dependencia real entre países | Wilks, ley uniforme supuesta | 36 | 36 | 54,44 | 0,58 |
+| dependencia real entre países | híbrida, ley uniforme supuesta | 35 | 36 | 46,20 | 0,99 |
+| dependencia real entre países | híbrida robusta (soporte ±1) | 35 | 36 | 40,03 | 1,28 |
+| dependencia real entre países | Wilks, errores históricos | 36 | 36 | 16,61 | 1,15 |
+| dependencia real entre países | híbrida, soporte y varianza históricos | 16 | 36 | 19,11 | 3,60 |
+| dependencia real entre países | híbrida histórica, un símbolo por país | 3 | 36 | 0,53 | 4,67 |
+
+Controles en las celdas de diseño, para separar el efecto del cambio entre períodos:
+
+| Período de prueba | Errores | Método | Casos sobre 0,27 % (de 12) | Peor objetivo (%) |
+|---|---|---|---:|---:|
+| calibración (sin cambio) | independientes entre cargas | Wilks, errores históricos | 4 | 0,32 |
+| calibración (sin cambio) | independientes entre cargas | híbrida, soporte y varianza históricos | 0 | 0,01 |
+| calibración (sin cambio) | dependencia real entre países | Wilks, errores históricos | 2 | 0,33 |
+| calibración (sin cambio) | dependencia real entre países | híbrida histórica, un símbolo por país | 0 | 0,00 |
+| 2018-2019 | independientes entre cargas | Wilks, errores históricos | 12 | 2,29 |
+| 2018-2019 | independientes entre cargas | híbrida, soporte y varianza históricos | 0 | 0,06 |
+| 2018-2019 | dependencia real entre países | Wilks, errores históricos | 12 | 14,29 |
+| 2018-2019 | dependencia real entre países | híbrida histórica, un símbolo por país | 0 | 0,14 |
+| 2018-2020 | independientes entre cargas | Wilks, errores históricos | 12 | 1,21 |
+| 2018-2020 | independientes entre cargas | híbrida, soporte y varianza históricos | 0 | 0,07 |
+| 2018-2020 | dependencia real entre países | Wilks, errores históricos | 12 | 16,61 |
+| 2018-2020 | dependencia real entre países | híbrida histórica, un símbolo por país | 0 | 0,10 |
+
+*Scripts: `experiments/b16_real_errors.py` y `b16_control.py` · CSV: `results/b16_*.csv`*
+
+- **Suponer la ley uniforme falla**, también con las cotas propias: los errores reales salen del soporte supuesto.
+- **Wilks con errores históricos casi cumple si la ley no cambia, y falla si cambia**, con o sin 2020.
+- **La híbrida con soporte y varianza históricos cumple**, con un símbolo por país cuando hay dependencia, pero es
+  entre cuatro y cinco veces más ancha que el cuantil AC.
+- **Límites.** Solo demanda, sin viento ni solar; errores de país aplicados a barras individuales; asignación de
+  barras a países al azar; se descartan errores de más de 30 % o de más de 8 desviaciones. En las celdas cargadas
+  parte de los flujos no converge (hasta 5.074 de 20.000) y las tasas se calculan sobre los que convergen; las
+  conclusiones no cambian al mirar solo las celdas que sí convergen.
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines
