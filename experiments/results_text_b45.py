@@ -430,6 +430,23 @@ Controles en las celdas de diseño, para separar el efecto del cambio entre per�
   parte de los flujos no converge (hasta 5.074 de 20.000) y las tasas se calculan sobre los que convergen; las
   conclusiones no cambian al mirar solo las celdas que sí convergen.
 
+### 28.18 Wilks con errores históricos y un margen (B17)
+
+**Por qué.** La respuesta obvia a 28.17 es usar Wilks con la historia y agregar un margen: multiplicar los errores
+antes de los flujos AC, o multiplicar las cotas ya calculadas (sin flujos adicionales). Mismas celdas, semillas y
+muestras de validación que B16.
+
+{{b17}}
+
+*Script: `experiments/b17_wilks_margin.py` · CSV: `results/b17_wilks_margin.csv`*
+
+- **El margen le gana a la cota propia.** Con errores independientes basta un factor 1,5, con un ancho cercano a un
+  tercio del de la híbrida histórica. Con dependencia, las cotas ×3 cumplen en todos los casos y siguen siendo más
+  angostas; las cotas ×2 quedan cerca de la híbrida por país, con la mitad de su ancho.
+- **El factor se eligió mirando la prueba**, lo que favorece a Wilks: no está establecido cómo fijarlo de antemano, y
+  el que se necesita con dependencia es bastante mayor que sin ella.
+- **Consecuencia.** En estos experimentos no queda un escenario donde la cota propia sea la mejor opción práctica.
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines

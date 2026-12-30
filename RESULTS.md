@@ -3901,6 +3901,39 @@ Controles en las celdas de diseño, para separar el efecto del cambio entre per�
   parte de los flujos no converge (hasta 5.074 de 20.000) y las tasas se calculan sobre los que convergen; las
   conclusiones no cambian al mirar solo las celdas que sí convergen.
 
+### 28.18 Wilks con errores históricos y un margen (B17)
+
+**Por qué.** La respuesta obvia a 28.17 es usar Wilks con la historia y agregar un margen: multiplicar los errores
+antes de los flujos AC, o multiplicar las cotas ya calculadas (sin flujos adicionales). Mismas celdas, semillas y
+muestras de validación que B16.
+
+| Errores | Método | Casos sobre 0,27 % | de | Peor objetivo (%) | Ancho / cuantil AC |
+|---|---|---:|---:|---:|---:|
+| independientes entre cargas | Wilks histórico sin margen | 35 | 36 | 1,31 | 1,08 |
+| independientes entre cargas | errores ×1,5 | 0 | 36 | 0,20 | 1,60 |
+| independientes entre cargas | errores ×2 | 0 | 36 | 0,23 | 2,13 |
+| independientes entre cargas | cotas ×1,5 | 0 | 36 | 0,18 | 1,61 |
+| independientes entre cargas | cotas ×2 | 0 | 36 | 0,07 | 2,15 |
+| independientes entre cargas | cotas ×3 | 0 | 36 | 0,01 | 3,23 |
+| independientes entre cargas | híbrida, soporte y varianza históricos | 0 | 36 | 0,17 | 4,85 |
+| dependencia real entre países | Wilks histórico sin margen | 36 | 36 | 16,61 | 1,15 |
+| dependencia real entre países | errores ×1,5 | 20 | 36 | 3,37 | 1,71 |
+| dependencia real entre países | errores ×2 | 10 | 36 | 0,92 | 2,23 |
+| dependencia real entre países | cotas ×1,5 | 15 | 36 | 1,50 | 1,73 |
+| dependencia real entre países | cotas ×2 | 3 | 36 | 0,62 | 2,30 |
+| dependencia real entre países | cotas ×3 | 0 | 36 | 0,02 | 3,45 |
+| dependencia real entre países | híbrida, soporte y varianza históricos | 16 | 36 | 19,11 | 3,60 |
+| dependencia real entre países | híbrida histórica, un símbolo por país | 3 | 36 | 0,53 | 4,67 |
+
+*Script: `experiments/b17_wilks_margin.py` · CSV: `results/b17_wilks_margin.csv`*
+
+- **El margen le gana a la cota propia.** Con errores independientes basta un factor 1,5, con un ancho cercano a un
+  tercio del de la híbrida histórica. Con dependencia, las cotas ×3 cumplen en todos los casos y siguen siendo más
+  angostas; las cotas ×2 quedan cerca de la híbrida por país, con la mitad de su ancho.
+- **El factor se eligió mirando la prueba**, lo que favorece a Wilks: no está establecido cómo fijarlo de antemano, y
+  el que se necesita con dependencia es bastante mayor que sin ella.
+- **Consecuencia.** En estos experimentos no queda un escenario donde la cota propia sea la mejor opción práctica.
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines

@@ -482,6 +482,25 @@ def t_b16_control(h):
                                         ("bad", "Casos sobre 0,27 % (de 12)", "d"), ("worst", "Peor objetivo (%)", ".2f")])
 
 
+def t_b17(h):
+    m = _csv(h, "b17_wilks_margin")
+    b = _csv(h, "b16_real_errors")
+    d = pd.concat([m, b[b.kind.isin(["hyb_hist", "hyb_hist_zone"])]])
+    names = {"in_1.0": "Wilks histórico sin margen", "in_1.5": "errores ×1,5", "in_2.0": "errores ×2",
+             "out_1.5": "cotas ×1,5", "out_2.0": "cotas ×2", "out_3.0": "cotas ×3",
+             "hyb_hist": B16_NAMES["hyb_hist"], "hyb_hist_zone": B16_NAMES["hyb_hist_zone"]}
+    rows = []
+    for sc, sl in B16_SCEN.items():
+        for kind, kl in names.items():
+            g = d[(d.scenario == sc) & (d.kind == kind)]
+            if len(g):
+                rows.append({"s": sl, "m": kl, "bad": int((g.n_over_alpha > 0).sum()), "n": len(g),
+                             "worst": g.max_pct.max(), "w": g.width_over_ac_quantile_median.median()})
+    return h.table(pd.DataFrame(rows), [("s", "Errores", None), ("m", "Método", None), ("bad", "Casos sobre 0,27 %", "d"),
+                                        ("n", "de", "d"), ("worst", "Peor objetivo (%)", ".2f"),
+                                        ("w", "Ancho / cuantil AC", ".2f")])
+
+
 def tables(h):
     return {"b4_design": lambda: t_b4_design(h), "b4_sweep": lambda: t_b4_sweep(h), "b4_timing": lambda: t_b4_timing(h),
             "b5_design": lambda: t_b5_design(h), "b5_vertex": lambda: t_b5_vertex(h), "b5_sweep": lambda: t_b5_sweep(h),
@@ -491,7 +510,8 @@ def tables(h):
             "b8": lambda: t_b8(h), "b11": lambda: t_b11(h), "b12": lambda: t_b12(h), "b11_timing": lambda: t_b11_timing(h), "b9": lambda: t_b9(h), "b10": lambda: t_b10(h), "b5_n250": lambda: t_b5_n250(h),
             "b13": lambda: t_b13(h), "b14": lambda: t_b14(h),
             "b15": lambda: t_b15(h),
-            "b16": lambda: t_b16(h), "b16_control": lambda: t_b16_control(h)}
+            "b16": lambda: t_b16(h), "b16_control": lambda: t_b16_control(h),
+            "b17": lambda: t_b17(h)}
 
 
 # ----------------------------------------------------------------------------- numbers quoted in the text

@@ -75,6 +75,7 @@ python experiments/b13_empirical_quantile.py # B13: frente al cuantil empírico 
 python experiments/b14_misspecified_law.py   # B14: ley de entrada mal especificada (1 a 1,5 h; usa B13)
 python experiments/b15_hybrid_residual.py     # B15: radio lineal más rango del residuo AC (usa B14)
 python experiments/b16_real_errors.py         # B16: errores reales de demanda (descarga unos 130 MB); controles: b16_control.py
+python experiments/b17_wilks_margin.py        # B17: Wilks histórico con margen (usa los datos de B16)
 python experiments/figures_paper.py compute  # datos de la Fig. 1 (forma del término cuadrático)
 python experiments/figures_paper.py          # figuras del paper en paper/figures/
 python experiments/tables_paper.py           # tablas del paper en paper/tables/

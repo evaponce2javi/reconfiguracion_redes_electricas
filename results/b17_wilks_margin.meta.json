@@ -1,0 +1,29 @@
+{
+  "table": "b17_wilks_margin",
+  "script": "b17_wilks_margin.py",
+  "generated_utc": "2026-12-30T22:07:46+00:00",
+  "git_commit": "7003f83",
+  "versions": {
+    "python": "3.13.18",
+    "pandapower": "3.5.6",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+  },
+  "n_samples": 20000,
+  "alpha": 0.0027000000000000357,
+  "n_calibration": 4000,
+  "gamma_in": [
+    1.0,
+    1.2,
+    1.5,
+    2.0
+  ],
+  "gamma_out": [
+    1.2,
+    1.5,
+    2.0,
+    3.0
+  ],
+  "note": "Wilks on historical errors with a margin; calibration 2015-2017, test 2018-2020, as B16"
+}
