@@ -461,8 +461,28 @@ correr, aunque después de conocer 28.18. Mismas celdas y escenarios que B16; 10
   2018, 2019 y 2020; con errores independientes falla en casi todos.
 - **Los factores quedan cortos.** La regla más conservadora elige como mediana 1,14 (errores independientes) y 1,71
   (con dependencia), contra 1,5 y 3 en 28.18: 2015–2017 no anticipa el tamaño del cambio que viene después.
-- **Límite.** Solo se probaron factores fijados una vez con 2015–2017. No se probó actualizar el margen con datos
-  recientes, que es lo que hace la literatura adaptativa (RELATED_WORK.md, octava pasada).
+- **Límite.** Solo se probaron factores fijados una vez con 2015–2017. Actualizarlos con datos recientes se prueba
+  en 28.20.
+
+### 28.20 Actualizar el margen con datos recientes (B19)
+
+**Por qué.** 28.19 falla porque la historia queda vieja. Aquí se avanza mes a mes: cada mes, las cotas y el factor usan
+solo meses anteriores (se supone conocido el error del mes recién terminado). Son 1.000 flujos AC nuevos por mes. Las
+siete reglas se escribieron y subieron antes de correr, aunque después de conocer 28.19. Con dependencia se saltan los
+meses sin 100 horas completas en los 30 países (enero a mayo de 2015 y diciembre de 2019).
+
+{{b19}}
+
+*Script: `experiments/b19_adaptive_margin.py` · CSV: `results/b19_adaptive_margin.csv`*
+
+- **Actualizar mejora mucho.** Con errores independientes, el margen máximo de los últimos 12 meses cumple en los 36
+  casos de 2018 y en los 36 de 2019, con un ancho de 1,3 veces el cuantil AC.
+- **No alcanza cuando el cambio es brusco.** La misma regla falla en 16 de 36 casos en 2020, con un peor objetivo
+  anual de 1,11 %.
+- **Con dependencia ninguna regla cumple.** La mejor falla en 25 a 36 casos según el año, y en el peor mes los
+  objetivos superan con mucho el nivel.
+- **Límite.** La mejor regla se elige mirando la prueba, entre siete. El nivel se mide por año: dentro de un mes puede
+  superarse varias veces. Actualizar en línea ya es un método conocido (RELATED_WORK.md, octava pasada).
 
 ---
 

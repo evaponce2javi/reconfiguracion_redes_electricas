@@ -1,0 +1,26 @@
+{
+  "table": "b19_adaptive_margin",
+  "script": "b19_adaptive_margin.py",
+  "generated_utc": "2026-12-31T02:54:26+00:00",
+  "git_commit": "8d49686",
+  "versions": {
+    "python": "3.13.18",
+    "pandapower": "3.5.6",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+  },
+  "alpha": 0.0027000000000000357,
+  "n_per_month": 1000,
+  "test": [
+    2018,
+    2019,
+    2020
+  ],
+  "aci_eta": {
+    "aci02": 0.2,
+    "aci05": 0.5
+  },
+  "aci_target": 0.1,
+  "note": "bounds and margin factors updated monthly using past months only"
+}

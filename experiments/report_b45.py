@@ -522,6 +522,29 @@ def t_b18(h):
                                         ("w", "Ancho / cuantil AC", ".2f")])
 
 
+def t_b19(h):
+    d = _csv(h, "b19_adaptive_margin")
+    names = {"fixed": "cotas de 2015-2017, sin actualizar", "roll12": "últimos 12 meses, sin margen",
+             "roll3": "últimos 3 meses, sin margen", "last_need": "margen del mes anterior",
+             "max12_need": "margen máximo de los últimos 12 meses", "aci02": "adaptativo en línea, η = 0,2",
+             "aci05": "adaptativo en línea, η = 0,5"}
+    rows = []
+    for sc, sl in B16_SCEN.items():
+        for rule, rl in names.items():
+            g = d[(d.scenario == sc) & (d.rule == rule)]
+            r = {"s": sl, "m": rl, "g": g.gamma_median.median()}
+            for y in (2018, 2019, 2020):
+                r[f"b{y}"] = int((g[g.test_year == y].n_over_alpha > 0).sum())
+            r["worst"] = g.max_pct.max()
+            r["month"] = g.worst_month_pct.max()
+            r["w"] = g.width_over_ac_quantile_median.median()
+            rows.append(r)
+    return h.table(pd.DataFrame(rows), [("s", "Errores", None), ("m", "Regla", None), ("g", "Factor", ".2f"),
+                                        ("b2018", "2018: casos sobre 0,27 % (de 36)", "d"), ("b2019", "2019", "d"),
+                                        ("b2020", "2020", "d"), ("worst", "Peor objetivo, año (%)", ".2f"),
+                                        ("month", "Peor objetivo, mes (%)", ".1f"), ("w", "Ancho / cuantil AC", ".2f")])
+
+
 def tables(h):
     return {"b4_design": lambda: t_b4_design(h), "b4_sweep": lambda: t_b4_sweep(h), "b4_timing": lambda: t_b4_timing(h),
             "b5_design": lambda: t_b5_design(h), "b5_vertex": lambda: t_b5_vertex(h), "b5_sweep": lambda: t_b5_sweep(h),
@@ -532,7 +555,8 @@ def tables(h):
             "b13": lambda: t_b13(h), "b14": lambda: t_b14(h),
             "b15": lambda: t_b15(h),
             "b16": lambda: t_b16(h), "b16_control": lambda: t_b16_control(h),
-            "b17": lambda: t_b17(h), "b18": lambda: t_b18(h)}
+            "b17": lambda: t_b17(h), "b18": lambda: t_b18(h),
+            "b19": lambda: t_b19(h)}
 
 
 # ----------------------------------------------------------------------------- numbers quoted in the text
