@@ -177,7 +177,7 @@ def run(task):
             for k in targets:
                 t = Tails(nrow[k], KEEP)
                 t.add(tv[k])
-                ext[k] = (t.lo, t.hi)
+                ext[k] = (t.lo.copy(), t.hi.copy())       # copies: views would retain the whole month
             past.append((ext, n))
             n_fixed += year <= 2017
 
@@ -211,7 +211,7 @@ def main():
         tasks.append((case, 1.2, "stress_delta", 0.30))
         lam, _ = loadability_limit(grid(case), tol=CFG["powerflow"]["tol_pu"])
         tasks.append((case, round(EXP["near_limit_fraction"] * lam, 4), "near_limit", 0.15))
-    rows = [r for o in parallel(run, tasks, workers=4) for r in o]
+    rows = [r for o in parallel(run, tasks, workers=3) for r in o]
     print(save_table("b19_adaptive_margin", rows, {
         "alpha": ALPHA, "n_per_month": N_MONTH, "test": TEST, "aci_eta": ACI, "aci_target": ACI_TARGET,
         "note": "bounds and margin factors updated monthly using past months only"}))
