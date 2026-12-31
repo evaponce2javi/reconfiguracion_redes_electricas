@@ -603,3 +603,18 @@ Los antecedentes generales son Wilks (1941), *Annals of Mathematical Statistics*
 - Lo que parece defendible es la **evaluación**: cuándo conviene cada cosa, con la ley mal especificada como segundo
   resultado.
 
+
+## Octava pasada: ¿está publicada la regla del margen? (31-12-2026)
+
+**Método.** Búsqueda web (no IEEE Xplore ni Scopus) sobre cómo fijar o adaptar márgenes con datos cuando la
+distribución cambia. **No reemplaza una búsqueda en bases indexadas con texto completo.**
+
+| Trabajo | Qué hace | Qué nos afecta |
+|---|---|---|
+| Girigoudar, Hou y Roald, arXiv 2207.09520 | Ajusta por bisección el factor de un margen de voltaje según la peor violación empírica; redes de distribución; 20 días dentro de muestra y 5 fuera | Elegir el factor de un margen con datos ya está hecho; no da garantía rigurosa |
+| Costilla-Enriquez et al., arXiv 2610.16075 | Márgenes de reserva de ERCOT con predicción conforme adaptativa y control de riesgo móvil; entrena 2022–2023, prueba 2024–2025 | El ajuste bajo cambio de distribución, con garantías de horizonte finito, ya está hecho |
+| Gibbs y Candès, NeurIPS 2021, arXiv 2106.00170 | Inferencia conforme adaptativa | Método general para lo mismo |
+| SSRN 7585068, "Adaptive Conformal Constraint Tightening", volt-VAR | Márgenes conformes adaptativos (solo se vio el resumen en la búsqueda) | Mismo enfoque en control de voltaje |
+
+**Lo que no apareció:** un margen sobre cotas de Wilks de voltajes y corrientes con flujos AC. La idea general no es
+nueva; lo que quedaría es su evaluación en este problema.

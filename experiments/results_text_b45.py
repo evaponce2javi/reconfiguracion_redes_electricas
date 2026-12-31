@@ -447,6 +447,23 @@ muestras de validación que B16.
   el que se necesita con dependencia es bastante mayor que sin ella.
 - **Consecuencia.** En estos experimentos no queda un escenario donde la cota propia sea la mejor opción práctica.
 
+### 28.19 ¿Se puede fijar el margen solo con datos pasados? (B18)
+
+**Por qué.** En 28.18 el factor se eligió mirando la prueba. Aquí se fija con pruebas retrospectivas dentro de
+2015–2017 y se evalúa por separado en 2018, 2019 y 2020 (hasta septiembre). Las seis reglas se escribieron antes de
+correr, aunque después de conocer 28.18. Mismas celdas y escenarios que B16; 10.000 muestras de validación por año.
+
+{{b18}}
+
+*Script: `experiments/b18_margin_rule.py` · CSV: `results/b18_margin_rule.csv`*
+
+- **Ninguna regla cumple.** La mejor (dejar un año fuera, máximo) con dependencia falla en 5, 13 y 14 de 36 casos en
+  2018, 2019 y 2020; con errores independientes falla en casi todos.
+- **Los factores quedan cortos.** La regla más conservadora elige como mediana 1,14 (errores independientes) y 1,71
+  (con dependencia), contra 1,5 y 3 en 28.18: 2015–2017 no anticipa el tamaño del cambio que viene después.
+- **Límite.** Solo se probaron factores fijados una vez con 2015–2017. No se probó actualizar el margen con datos
+  recientes, que es lo que hace la literatura adaptativa (RELATED_WORK.md, octava pasada).
+
 ---
 
 ## 29. Lista de afirmaciones para el paper de formas afines

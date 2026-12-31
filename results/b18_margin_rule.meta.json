@@ -1,0 +1,27 @@
+{
+  "table": "b18_margin_rule",
+  "script": "b18_margin_rule.py",
+  "generated_utc": "2026-12-31T00:05:09+00:00",
+  "git_commit": "6005afa",
+  "versions": {
+    "python": "3.13.18",
+    "pandapower": "3.5.6",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39"
+  },
+  "alpha": 0.0027000000000000357,
+  "n_calibration": 4000,
+  "n_check": 10000,
+  "past": [
+    2015,
+    2016,
+    2017
+  ],
+  "test": [
+    2018,
+    2019,
+    2020
+  ],
+  "note": "margin factor of the Wilks bounds set by backtesting on 2015-2017 only"
+}
